@@ -1,0 +1,38 @@
+产品基本信息
+{
+	product_sku 产品编号
+	product_name 产品名称
+	product_price 产品价格 "12.22"
+	coupon_price 券后价格 "12.22"
+	product_specific 产品规格
+	shop_name 店铺名称
+	product_link 产品链接，https://item.jd.com/10127988752159.html
+}
+
+平台：1 京东  2 淘宝
+
+采集的产品信息
+{
+	search_product_id 搜索产品ID
+	platform 平台
+	collect_time utc时间戳，秒，int	
+	产品基本信息
+}
+
+搜索产品列表
+{
+	product_name 产品名称	
+	platform 平台
+	begin_collect_time 每天开始采集时间，从0点开始经过的秒数
+	finish_collect_time 最后一次完成采集的时间
+}
+
+采集过程状态
+{
+	search_product_id 搜索产品ID
+	search_product_name 搜索产品名字
+	search_platform 搜索平台
+	step: "search save finish"
+	product: [采集的产品信息]
+	next_saved_product 下一个保存索引
+}

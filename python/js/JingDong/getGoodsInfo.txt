@@ -1,0 +1,52 @@
+function parseProductInfo() {
+  const productCards = document.querySelectorAll('div[data-sku]');
+  const productList = [];
+
+  productCards.forEach(card => {
+    const productSku = card.getAttribute('data-sku') || '';
+
+    const nameElement = card.querySelector('span[title]');
+    const productName = nameElement ? nameElement.getAttribute('title') : '';
+
+    const priceElement = card.querySelector('._price_1tn4o_13');
+    const originalPriceElement = card.querySelector('._gray_1tn4o_48');
+
+    // 修改后的价格提取逻辑（保留小数点）
+    let productPrice = '';
+    let couponPrice = '';
+
+    if (priceElement) {
+      couponPrice = priceElement.textContent
+        .replace(/[^\d.]/g, '')  // 只移除非数字和非小数点字符
+        .replace(/^\.+|\.+$/g, '') // 移除开头和结尾多余的点
+        .replace(/(\.\d*)\./g, '$1'); // 移除多余的小数点
+    }
+
+    if (originalPriceElement) {
+      productPrice = originalPriceElement.textContent
+        .replace(/[^\d.]/g, '')
+        .replace(/^\.+|\.+$/g, '')
+        .replace(/(\.\d*)\./g, '$1');
+    } else {
+      productPrice = couponPrice;
+    }
+
+    const shopElement = card.querySelector('._name_d19t5_35 span');
+    const shopName = shopElement ? shopElement.textContent.trim() : '';
+
+    const productInfo = {
+      product_sku: productSku,
+      product_name: productName,
+      product_price: productPrice || '',
+      coupon_price: couponPrice || '',
+      shop_name: shopName
+    };
+
+    productList.push(productInfo);
+  });
+
+  return productList;
+}
+
+const products = parseProductInfo();
+return JSON.stringify(products)
