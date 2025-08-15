@@ -1,6 +1,8 @@
 import os
 import time
 from datetime import datetime
+
+import undetected_chromedriver as uc
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
@@ -58,19 +60,25 @@ def report_warning(seconds):
             return
 
 
-def start_browser(browser_name, headless=False):
+def start_browser(browser_name, headless=False, use_uc=False):
     try:
         script_path = os.path.split(os.path.abspath(__file__))[0]
         user_data_path = os.path.join(script_path, 'driver', 'browsers', browser_name)
         os.makedirs(user_data_path, exist_ok=True)
+
         chrome_options = Options()
         if headless:
             chrome_options.add_argument('--headless=new')
             chrome_options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
             chrome_options.add_argument("--window-size=1920,1080")  # 避免默认小窗口触发响应式延迟
         chrome_options.add_argument('--user-data-dir={}'.format(user_data_path))
-        service = Service(executable_path=os.path.join(script_path, 'driver', 'chromedriver.exe'))
-        web_driver = webdriver.Chrome(service=service, options=chrome_options)
+        if use_uc:
+            web_driver = uc.Chrome(options=chrome_options)
+        else:
+            chrome_options.add_argument("--disable-blink-features=AutomationControlled")
+            chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
+            service = Service(executable_path=os.path.join(script_path, 'driver', 'chromedriver.exe'))
+            web_driver = webdriver.Chrome(service=service, options=chrome_options)
         web_driver.maximize_window()
         return web_driver
     except Exception as e:

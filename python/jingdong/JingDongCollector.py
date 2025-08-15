@@ -5,7 +5,7 @@ from selenium.common import NoSuchElementException, ElementNotInteractableExcept
 from selenium.webdriver import Keys
 from selenium.webdriver.common.by import By
 
-import CollectorBase
+from collectorbase import CollectorBase
 from jscodeutil import JsCodeUtil
 from setting import Setting
 
@@ -13,6 +13,8 @@ from setting import Setting
 # 输入产品名称，逐页采集产品信息
 class JingDongCollector(CollectorBase):
     def __init__(self):
+        super().__init__()
+
         self.web_driver = None
 
         # 标志是否需要登录
