@@ -13,25 +13,29 @@
 
 采集的产品信息
 {
-	search_product_id 搜索产品ID
+	task_id 任务id	
 	platform 平台
 	collect_time utc时间戳，秒，int	
 	产品基本信息
 }
 
-搜索产品列表
+采集任务
 {
+	id
 	product_name 产品名称	
 	platform 平台
-	begin_collect_time 每天开始采集时间，从0点开始经过的秒数
-	finish_collect_time 最后一次完成采集的时间
+	enable 标志是否开启采集
+	day_collect_time 每天定时采集时间，从0点开始经过的秒数
+	collecting 标志是否正在采集 0未采集 1采集中
+	begin_collect_time 开始采集时间戳，utc时间戳，秒，int
+	finish_collect_time 最后一次完成采集的时间，utc时间戳，秒，int	
+	collector_id 采集器ID
 }
 
 采集过程状态
 {
-	search_product_id 搜索产品ID
-	search_product_name 搜索产品名字
-	search_platform 搜索平台
+	task: 采集任务
+	begin_time: 开始采集时间
 	step: "search save finish"
 	product: [采集的产品信息]
 	next_saved_product 下一个保存索引

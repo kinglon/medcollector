@@ -1,0 +1,48 @@
+import sys
+import time
+
+from selenium.common import NoSuchElementException
+from selenium.webdriver.common.by import By
+
+import myutil
+from setting import Setting
+
+
+def login_jingdong():
+    for i in range(Setting.get().collector_count):
+        print(f'第{i+1}个采集器登录')
+
+        # 启动浏览器
+        browser_name = 'jingdong' + str(i+1)
+        print(f'启动浏览器{browser_name}')
+        web_driver = myutil.start_browser(browser_name)
+
+        # 打开京东首页
+        print('打开京东首页')
+        web_driver.get('https://www.jd.com')
+
+        # 等待登录
+        while True:
+            print('等待登录')
+            time.sleep(1)
+            try:
+                element = web_driver.find_element(By.ID, 'ttbar-login')
+                class_name = element.get_attribute("class")
+                if 'shortcut_userico' in class_name:
+                    break
+            except NoSuchElementException:
+                pass
+        print('已登录')
+        myutil.close_browser(web_driver)
+    print('完成')
+
+def login_taobao():
+    pass
+
+if __name__ == '__main__':
+    if sys.argv[1] == '1':
+        # 京东平台
+        login_jingdong()
+    elif sys.argv[1] == '2':
+        # 淘宝平台
+        login_taobao()

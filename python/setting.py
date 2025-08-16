@@ -32,6 +32,9 @@ class Setting:
         # 加载超时秒数
         self.load_timeout = 20
 
+        # 采集器个数
+        self.collector_count = 1
+
         self.load()
 
     def load(self):
@@ -65,3 +68,5 @@ class Setting:
                     self.enable_test = int(value)
                 elif key == '加载超时秒数':
                     self.load_timeout = int(value)
+                elif key == '采集器个数':
+                    self.collector_count = int(value)
