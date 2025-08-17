@@ -13,7 +13,7 @@ from setting import Setting
 from taskmanager import TaskManager
 
 def collect_thread(collector_name_prefix, collector_index):
-    collector_id = collector_name_prefix + collector_index
+    collector_id = collector_name_prefix + '.' + collector_index
     print(f'采集器名字：{collector_id}')
 
     while True:
@@ -50,6 +50,9 @@ def collect_thread(collector_name_prefix, collector_index):
             controller.web_driver = web_driver
             controller.product_name = task['product_name']
             success = controller.run()
+            if not success:
+                if Setting.get().enable_test:
+                    time.sleep(1800)
 
             # 关闭浏览器
             myutil.close_browser(web_driver)
@@ -67,6 +70,7 @@ def collect_thread(collector_name_prefix, collector_index):
                     save_path = os.path.join(save_path, '京东')
                 elif task['platform'] == 2:
                     save_path = os.path.join(save_path, '淘宝')
+                os.makedirs(save_path, exist_ok=True)
                 excel_file_name = task['product_name']+'_'+datetime.now().strftime('%Y%m%d')+'.xlsx'
                 excelutil.save_excel_file(save_path, excel_file_name, controller.products)
 
@@ -85,6 +89,8 @@ def main():
     collector_name_prefix = ''
     hostname = socket.gethostname()
     for addr in socket.getaddrinfo(hostname, None):
+        if addr[0] != socket.AF_INET:
+            continue
         ip = addr[4][0]
         if not ip.startswith('127.'):
             collector_name_prefix = ip

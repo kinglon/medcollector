@@ -14,8 +14,8 @@ class Setting:
         # 报警时长秒数
         self.warning_duration = 30
 
-        # 翻页间隔，秒
-        self.interval = 1
+        # 京东翻页间隔，秒
+        self.jingdong_interval = 1
 
         # 界面交互每次等待的秒数
         self.wait_seconds_per_time = 0.1
@@ -56,8 +56,8 @@ class Setting:
                 value = parts[1].strip()
                 if key == '报警时长秒数':
                     self.warning_duration = int(value)
-                elif key == '翻页间隔':
-                    self.interval = int(value) / 1000
+                elif key == '京东翻页间隔':
+                    self.jingdong_interval = int(value) / 1000
                 elif key == '界面交互每次等待的毫秒数':
                     self.wait_seconds_per_time = int(value) / 1000
                 elif key == '界面交互等待次数_本地':

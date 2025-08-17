@@ -29,7 +29,10 @@ def save_excel_file(save_path, excel_file_name, products):
                 column += 1
                 sheet.cell(row, column, datetime.fromtimestamp(product['collect_time']).strftime('%Y-%m-%d %H:%M'))
                 column += 1
-                sheet.cell(row, column, product['platform'])
+                if product['platform'] == 1:
+                    sheet.cell(row, column, '京东')
+                elif product['platform'] == 2:
+                    sheet.cell(row, column, '淘宝')
                 column += 1
                 if 'shop_name' in product:
                     sheet.cell(row, column, product['shop_name'])

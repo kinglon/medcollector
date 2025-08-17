@@ -35,7 +35,15 @@ class TaskManager:
                 parts = processed_line.split('/')
                 if len(parts) != 3:
                     continue
-                task = {'product_name': parts[0].strip(), 'platform': int(parts[1].strip())}
+                task = {'product_name': parts[0].strip()}
+                platform = parts[1].strip()
+                if platform == '京东':
+                    task['platform'] = 1
+                elif platform == '淘宝':
+                    task['platform'] = 2
+                else:
+                    print(f'不支持平台: {platform}')
+                    continue
                 time_parts = parts[2].strip().split(':')
                 task['day_collect_time'] = int(time_parts[0]) * 3600 + int(time_parts[1]) * 60
                 task['id'] = len(self.task_list) + 1

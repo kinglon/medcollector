@@ -1,7 +1,8 @@
 import json
+import random
 import time
 
-from selenium.common import NoSuchElementException, ElementNotInteractableException
+from selenium.common import NoSuchElementException, ElementNotInteractableException, ElementClickInterceptedException
 from selenium.webdriver import Keys
 from selenium.webdriver.common.by import By
 
@@ -51,7 +52,12 @@ class JingDongCollector(CollectorBase):
                         time.sleep(1800)
                     return False
 
-                time.sleep(Setting.get().interval)
+                # 测试时，只采集到第3页
+                if Setting.get().enable_test and page >= 3:
+                    print('开发测试，只采集到第3页')
+                    return True
+
+                time.sleep(random.randint(5, Setting.get().jingdong_interval))
 
                 # 翻到下一页
                 page += 1
@@ -62,7 +68,8 @@ class JingDongCollector(CollectorBase):
                         element.click()
                         time.sleep(2)
                         ok = True
-                    except (NoSuchElementException, ElementNotInteractableException):
+                    except (NoSuchElementException, ElementNotInteractableException, ElementClickInterceptedException):
+                        time.sleep(1)
                         pass
 
                     if ok:
@@ -159,7 +166,17 @@ class JingDongCollector(CollectorBase):
         print('获取后半部分的商品信息')
         try:
             # 定位分页容器元素
-            pagination = self.web_driver.find_element(By.CLASS_NAME, "_pagiContainer_f6icl_16")
+            pagination = None
+            for _ in range(Setting.get().wait_count_network):
+                time.sleep(Setting.get().wait_seconds_per_time)
+                try:
+                    pagination = self.web_driver.find_element(By.CLASS_NAME, "_pagiContainer_f6icl_16")
+                    break
+                except NoSuchElementException:
+                    pass
+            if pagination is None:
+                print('定位分页容器元素，失败')
+                return False
 
             # 用 JavaScript 滚动到该元素
             self.web_driver.execute_script("arguments[0].scrollIntoView();", pagination)
