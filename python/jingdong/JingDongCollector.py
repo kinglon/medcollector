@@ -1,6 +1,7 @@
 import json
 import random
 import time
+from datetime import datetime
 
 from selenium.common import NoSuchElementException, ElementNotInteractableException, ElementClickInterceptedException
 from selenium.webdriver import Keys
@@ -45,6 +46,7 @@ class JingDongCollector(CollectorBase):
 
             # 逐页采集
             page = 1
+            last_time = datetime.now().timestamp() # 记录翻页的时间
             while True:
                 print(f'采集第{page}页')
                 if not self.collect_goods():
@@ -57,7 +59,12 @@ class JingDongCollector(CollectorBase):
                     print('开发测试，只采集到第3页')
                     return True
 
-                time.sleep(random.randint(5, Setting.get().jingdong_interval))
+                # 等到翻页间隔超时，再翻页
+                used_time = datetime.now().timestamp() - last_time
+                wait_time = Setting.get().jingdong_interval - used_time
+                if wait_time < 0:
+                    wait_time = 0
+                time.sleep(wait_time)
 
                 # 翻到下一页
                 page += 1
@@ -65,10 +72,11 @@ class JingDongCollector(CollectorBase):
                 for _ in range(3):
                     try:
                         element = self.web_driver.find_element(By.XPATH, f"//div[contains(@class, '_pagination_item_1jczn_29') and text()='{page}']")
-                        element.click()
+                        self.web_driver.execute_script("arguments[0].click();", element)
+                        last_time = datetime.now().timestamp()  # 记录翻页的时间
                         time.sleep(2)
                         ok = True
-                    except (NoSuchElementException, ElementNotInteractableException, ElementClickInterceptedException):
+                    except NoSuchElementException:
                         time.sleep(1)
                         pass
 
@@ -162,29 +170,32 @@ class JingDongCollector(CollectorBase):
             return False
         print(f'获取前半部分的商品信息, {last_part_count}个')
 
-        # 滚动到页码区，加载后半部分的商品信息
+        # 模拟查看一行一行的商品
+        print('模拟查看一行一行的商品')
+        scroll_times = 12
+        for _ in range(scroll_times):
+            try:
+                # 随机滚动步长
+                scroll_step = random.randint(300, 800)
+
+                # 使用JavaScript平滑滚动
+                self.web_driver.execute_script(f"""
+                    window.scrollBy({{
+                        top: {scroll_step},
+                        left: 0,
+                        behavior: 'smooth'
+                    }});
+                """)
+
+                # 模拟查看过程占总时长60%
+                wait_time = Setting.get().jingdong_interval*0.6/scroll_times
+                time.sleep(wait_time)
+            except Exception as e:
+                print(f"模拟查看一行一行的商品遇到问题: {str(e)}")
+                break
+
+        # 获取后半部分的商品信息
         print('获取后半部分的商品信息')
-        try:
-            # 定位分页容器元素
-            pagination = None
-            for _ in range(Setting.get().wait_count_network):
-                time.sleep(Setting.get().wait_seconds_per_time)
-                try:
-                    pagination = self.web_driver.find_element(By.CLASS_NAME, "_pagiContainer_f6icl_16")
-                    break
-                except NoSuchElementException:
-                    pass
-            if pagination is None:
-                print('定位分页容器元素，失败')
-                return False
-
-            # 用 JavaScript 滚动到该元素
-            self.web_driver.execute_script("arguments[0].scrollIntoView();", pagination)
-            time.sleep(2)
-        except Exception as e:
-            print(f'滚动到页码区遇到问题：{e}')
-            return False
-
         ok = False
         goods_list = []
         for _ in range(Setting.get().load_timeout):
