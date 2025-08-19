@@ -6,6 +6,7 @@ from datetime import datetime
 
 import excelutil
 import myutil
+from extractspecific import ExtractSpecific
 from jingdong.JingDongCollector import JingDongCollector
 from jscodeutil import JsCodeUtil
 from logutil import LogUtil
@@ -51,7 +52,11 @@ def collect_thread(collector_name_prefix, collector_index):
             controller.product_name = task['product_name']
             success = controller.run()
             if not success:
-                if Setting.get().enable_test:
+                if controller.need_login:
+                    print(f'{browser_name}需要重新登录，等待5分钟')
+                    time.sleep(300)
+                elif Setting.get().enable_test:
+                    print('开发测试，等待30分钟')
                     time.sleep(1800)
 
             # 关闭浏览器
@@ -60,10 +65,13 @@ def collect_thread(collector_name_prefix, collector_index):
             # 采集成功，保存数据
             if success:
                 # 保存数据
+                specific_extractor = ExtractSpecific()
                 for product in controller.products:
                     product['task_id'] = task['id']
                     product['platform'] = task['platform']
                     product['collect_time'] = int(datetime.now().timestamp())
+                    product['product_specific'] = specific_extractor.get_specific(product['product_name'])
+
                 current_file_path = os.path.dirname(os.path.abspath(__file__))
                 save_path = os.path.join(current_file_path, 'data')
                 if task['platform'] == 1:
@@ -81,9 +89,6 @@ def collect_thread(collector_name_prefix, collector_index):
 def main():
     # 加载JS代码
     JsCodeUtil.load_js_code()
-
-    # 加载任务列表
-    TaskManager.get().load()
 
     # 获取本机IP作为采集器名字前缀
     collector_name_prefix = ''

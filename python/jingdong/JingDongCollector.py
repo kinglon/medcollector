@@ -3,7 +3,7 @@ import random
 import time
 from datetime import datetime
 
-from selenium.common import NoSuchElementException, ElementNotInteractableException, ElementClickInterceptedException
+from selenium.common import NoSuchElementException
 from selenium.webdriver import Keys
 from selenium.webdriver.common.by import By
 
@@ -16,11 +16,6 @@ from setting import Setting
 class JingDongCollector(CollectorBase):
     def __init__(self):
         super().__init__()
-
-        self.web_driver = None
-
-        # 标志是否需要登录
-        self.need_login = False
 
     def run(self):
         try:
@@ -220,6 +215,7 @@ class JingDongCollector(CollectorBase):
                     found = True
                     break
             if not found:
+                goods['product_link'] = f'https://item.jd.com/{goods["product_sku"]}.html'
                 self.products.append(goods)
 
         print(f'采集当前页的商品信息完成, 总数：{len(self.products)}个')
