@@ -11,6 +11,7 @@ from jingdong.JingDongCollector import JingDongCollector
 from jscodeutil import JsCodeUtil
 from logutil import LogUtil
 from setting import Setting
+from taobao.TaoBaoCollector import TaoBaoCollector
 from taskmanager import TaskManager
 
 def collect_thread(collector_name_prefix, collector_index):
@@ -43,6 +44,8 @@ def collect_thread(collector_name_prefix, collector_index):
 
             if task['platform'] == 1:
                 controller = JingDongCollector()
+            elif task['platform'] == 2:
+                controller = TaoBaoCollector()
             else:
                 print(f'不支持平台：{task["platform"]}')
                 return

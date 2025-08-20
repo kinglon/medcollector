@@ -37,7 +37,30 @@ def login_jingdong():
     print('完成')
 
 def login_taobao():
-    pass
+    for i in range(Setting.get().collector_count):
+        print(f'第{i + 1}个采集器登录')
+
+        # 启动浏览器
+        browser_name = 'taobao' + str(i + 1)
+        print(f'启动浏览器{browser_name}')
+        web_driver = myutil.start_browser(browser_name)
+
+        # 打开淘宝首页
+        print('打开淘宝首页')
+        web_driver.get('https://www.taobao.com')
+
+        # 等待登录
+        while True:
+            print('等待登录')
+            time.sleep(1)
+            try:
+                web_driver.find_element(By.CSS_SELECTOR, '.site-nav-login-info-nick')
+                break
+            except NoSuchElementException:
+                pass
+        print('已登录')
+        myutil.close_browser(web_driver)
+    print('完成')
 
 if __name__ == '__main__':
     if sys.argv[1] == '1':

@@ -1,0 +1,56 @@
+function parseProductInfo() {
+    // 获取所有产品卡片元素
+    const productCards = document.querySelectorAll('a[data-spm-act-id]');
+    const productList = [];
+
+    productCards.forEach(card => {
+        try {
+            // 提取产品SKU (从data-spm-act-id属性)
+            const productSku = card.getAttribute('data-spm-act-id') || '';
+
+            // 提取产品名称
+            const nameElement = card.querySelector('.title--qJ7Xg_90 span');
+            const productName = nameElement ? nameElement.textContent.trim() : '';
+
+            // 提取产品价格
+            const priceInt = card.querySelector('.priceInt--yqqZMJ5a');
+            const priceFloat = card.querySelector('.priceFloat--XpixvyQ1');
+            let productPrice = '';
+            if (priceInt && priceFloat) {
+                productPrice = priceInt.textContent.trim() + priceFloat.textContent.trim();
+            } else if (priceInt) {
+                productPrice = priceInt.textContent.trim();
+            }
+
+            // 提取店铺名称
+            const shopElement = card.querySelector('.shopNameText--DmtlsDKm');
+            const shopName = shopElement ? shopElement.textContent.trim() : '';
+
+            // 提取产品链接
+            const productLink = card.getAttribute('href') ?
+                'https:' + card.getAttribute('href') : '';
+
+            // 构建产品信息对象
+            const productInfo = {
+                product_sku: productSku,
+                product_name: productName,
+                product_price: productPrice,
+                shop_name: shopName,
+                product_link: productLink
+            };
+
+            // 验证必要字段
+            if (productSku && productName) {
+                productList.push(productInfo);
+            }
+
+        } catch (error) {
+            console.error('解析产品信息时出错:', error);
+        }
+    });
+
+    return productList;
+}
+
+const products = parseProductInfo();
+return JSON.stringify(products)

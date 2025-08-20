@@ -17,6 +17,9 @@ class Setting:
         # 京东翻页间隔，秒
         self.jingdong_interval = 1
 
+        # 淘宝翻页间隔，秒
+        self.taobao_interval = 1
+
         # 界面交互每次等待的秒数
         self.wait_seconds_per_time = 0.1
 
@@ -58,6 +61,8 @@ class Setting:
                     self.warning_duration = int(value)
                 elif key == '京东翻页间隔':
                     self.jingdong_interval = int(value) / 1000
+                elif key == '淘宝翻页间隔':
+                    self.taobao_interval = int(value) / 1000
                 elif key == '界面交互每次等待的毫秒数':
                     self.wait_seconds_per_time = int(value) / 1000
                 elif key == '界面交互等待次数_本地':
