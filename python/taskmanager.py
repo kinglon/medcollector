@@ -1,3 +1,4 @@
+import json
 import os
 import threading
 from datetime import datetime, timedelta
@@ -22,8 +23,15 @@ class TaskManager:
 
     def __load(self):
         try:
-            # 加载设置
+            # 第一次加载下任务列表
             current_file_path = os.path.dirname(os.path.abspath(__file__))
+            if len(self.task_list) == 0:
+                task_file_path = os.path.join(current_file_path, r'data\任务列表.txt')
+                if os.path.exists(task_file_path):
+                    with open(task_file_path, 'r', encoding='utf-8') as file:
+                        self.task_list = json.loads(file.read())
+
+            # 加载设置
             config_file_path = os.path.join(current_file_path, r'configs\产品设置.txt')
             with open(config_file_path, 'r', encoding='utf-8') as file:
                 for line in file:
@@ -64,7 +72,16 @@ class TaskManager:
                     if not found:
                         self.task_list.append(task)
         except Exception as e:
-            print(f'加载采集任务设置遇到问题: {e}')
+            print(f'加载采集任务遇到问题: {e}')
+
+    def __save(self):
+        try:
+            current_file_path = os.path.dirname(os.path.abspath(__file__))
+            task_file_path = os.path.join(current_file_path, r'data\任务列表.txt')
+            with open(task_file_path, 'w', encoding='utf-8') as file:
+                file.write(json.dumps(self.task_list, indent=4, ensure_ascii=False))
+        except Exception as e:
+            print(f'保存采集任务遇到问题: {e}')
 
     # 返回None，表示没有任务待采集
     def get_task(self, collector_id):
@@ -97,6 +114,7 @@ class TaskManager:
                     task['collecting'] = True
                     task['begin_collect_time'] = now
                     task['collector_id'] = collector_id
+                    self.__save()
                     return task
 
             return None
@@ -107,4 +125,5 @@ class TaskManager:
                 if task['id'] == task_id:
                     task['collecting'] = False
                     task['finish_collect_time'] = int(datetime.now().timestamp())
+                    self.__save()
                     break

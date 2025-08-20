@@ -34,24 +34,27 @@ def save_excel_file(save_path, excel_file_name, products):
                 elif product['platform'] == 2:
                     sheet.cell(row, column, '淘宝')
                 column += 1
-                if 'shop_name' in product:
-                    sheet.cell(row, column, product['shop_name'])
-                column += 1
                 if 'product_name' in product:
                     sheet.cell(row, column, product['product_name'])
                 column += 1
+                if 'product_specific' in product:
+                    sheet.cell(row, column, product['product_specific'])
+                column += 1
+                if 'box_count' in product:
+                    sheet.cell(row, column, product['box_count'])
+                column += 1
                 if 'product_sku' in product:
                     sheet.cell(row, column, product['product_sku'])
+                column += 1
+                if 'shop_name' in product:
+                    sheet.cell(row, column, product['shop_name'])
                 column += 1
                 if 'product_price' in product:
                     sheet.cell(row, column, product['product_price'])
                 column += 1
                 if 'coupon_price' in product:
                     sheet.cell(row, column, product['coupon_price'])
-                column += 1
-                if 'product_specific' in product:
-                    sheet.cell(row, column, product['product_specific'])
-                column += 1
+                column += 3 # 跳过标准价/是否正价
                 if 'product_link' in product:
                     sheet.cell(row, column, product['product_link'])
                 row += 1

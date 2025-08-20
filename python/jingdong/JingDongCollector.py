@@ -24,7 +24,7 @@ class JingDongCollector(CollectorBase):
                 return False
 
             # 输入搜索关键词
-            print('输入搜索关键词')
+            print(f'输入搜索关键词：{self.product_name}')
             ok = False
             for _ in range(Setting.get().wait_count_local):
                 time.sleep(Setting.get().wait_seconds_per_time)
