@@ -1,6 +1,7 @@
 import json
 import os
 import threading
+import uuid
 from datetime import datetime, timedelta
 
 
@@ -31,7 +32,8 @@ class TaskManager:
                     with open(task_file_path, 'r', encoding='utf-8') as file:
                         self.task_list = json.loads(file.read())
 
-            # 加载设置
+            # 加载产品设置
+            product_list = []
             config_file_path = os.path.join(current_file_path, r'configs\产品设置.txt')
             with open(config_file_path, 'r', encoding='utf-8') as file:
                 for line in file:
@@ -41,36 +43,53 @@ class TaskManager:
                         # 注释行忽略
                         continue
                     parts = processed_line.split('/')
-                    if len(parts) != 4:
+                    if len(parts) != 3:
                         continue
-                    task = {
-                        'id': int(parts[0].strip()),
-                        'product_name': parts[1].strip()
+                    product = {
+                        'product_name': parts[0].strip()
                     }
-                    platform = parts[2].strip()
-                    if platform == '京东':
-                        task['platform'] = 1
-                    elif platform == '淘宝':
-                        task['platform'] = 2
-                    else:
-                        print(f'不支持平台: {platform}')
-                        continue
-                    time_parts = parts[3].strip().split(':')
-                    task['day_collect_time'] = int(time_parts[0]) * 3600 + int(time_parts[1]) * 60
-                    task['enable'] = True
+
+                    platforms = parts[1].strip().split(' ')
+                    time_parts = parts[2].strip().split(':')
+                    product['day_collect_time'] = int(time_parts[0]) * 3600 + int(time_parts[1]) * 60
+
+                    for platform in platforms:
+                        if platform == '京东':
+                            product['platform'] = 1
+                            product_list.append(product)
+                        elif platform == '淘宝':
+                            product['platform'] = 2
+                            product_list.append(product)
+                        else:
+                            print(f'不支持平台: {platform}')
+                            continue
+
+            # 更新任务列表，找不到对应产品去除，找到产品更新配置
+            new_task_list = []
+            for task in self.task_list:
+                for product in product_list:
+                    if task['product_name'] == product['product_name'] and task['platform'] == product['platform']:
+                        task['day_collect_time'] = product['day_collect_time']
+                        new_task_list.append(task)
+                        break
+            self.task_list = new_task_list
+
+            # 新增产品，添加一个新任务
+            for product in product_list:
+                found = False
+                for task in self.task_list:
+                    if task['product_name'] == product['product_name'] and task['platform'] == product['platform']:
+                        found = True
+                        break
+
+                if not found:
+                    task = product
+                    task['id'] = str(uuid.uuid4())
                     task['collecting'] = False
                     task['begin_collect_time'] = 0
                     task['finish_collect_time'] = 0
                     task['collector_id'] = ''
-
-                    # 如果已经存在，就先不更新，主要解决新增产品采集的问题
-                    found = False
-                    for item in self.task_list:
-                        if item['id'] == task['id']:
-                            found = True
-                            break
-                    if not found:
-                        self.task_list.append(task)
+                    self.task_list.append(task)
         except Exception as e:
             print(f'加载采集任务遇到问题: {e}')
 
@@ -96,7 +115,7 @@ class TaskManager:
 
             now = int(datetime.now().timestamp())
             for task in self.task_list:
-                if not task['enable'] or task['collecting']:
+                if task['collecting']:
                     continue
 
                 # 第一次采集，直接返回，非第一次采集，时间到返回
