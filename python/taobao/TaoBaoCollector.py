@@ -109,7 +109,7 @@ class TaoBaoCollector(CollectorBase):
         try:
             # 打开淘宝首页
             print('打开淘宝首页')
-            self.web_driver.get('https://www.taobao.com')
+            self.web_driver.get('https://s.taobao.com/search')
 
             # 检查是否登录
             print('检查是否登录')
@@ -140,30 +140,6 @@ class TaoBaoCollector(CollectorBase):
 
     # 采集当前页的商品信息
     def collect_goods(self):
-        # 模拟查看一行一行的商品
-        print('模拟查看一行一行的商品')
-        scroll_times = 8
-        for _ in range(scroll_times):
-            try:
-                # 随机滚动步长
-                scroll_step = random.randint(300, 400)
-
-                # 使用JavaScript平滑滚动
-                self.web_driver.execute_script(f"""
-                    window.scrollBy({{
-                        top: {scroll_step},
-                        left: 0,
-                        behavior: 'smooth'
-                    }});
-                """)
-
-                # 模拟查看过程占总时长60%
-                wait_time = Setting.get().taobao_interval*0.6/scroll_times
-                time.sleep(wait_time)
-            except Exception as e:
-                print(f"模拟查看一行一行的商品遇到问题: {str(e)}")
-                break
-
         # 获取商品信息
         print('获取商品信息')
         ok = False
@@ -180,7 +156,8 @@ class TaoBaoCollector(CollectorBase):
                 print(f'获取商品信息：{e}')
                 pass
         if not ok:
-            print('获取商品信息，加载超时，忽略继续')
+            print('获取商品信息，加载超时')
+            return False
 
         # 去重添加到结果列表中
         for goods in goods_list:
@@ -190,6 +167,7 @@ class TaoBaoCollector(CollectorBase):
                     found = True
                     break
             if not found:
+                goods['coupon_price'] = goods['product_price']
                 self.products.append(goods)
 
         print(f'采集当前页的商品信息完成, 总数：{len(self.products)}个')

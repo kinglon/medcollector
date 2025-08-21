@@ -4,6 +4,8 @@ import threading
 import uuid
 from datetime import datetime, timedelta
 
+from platformutil import PlatformUtil
+
 
 # 采集任务管理器
 class TaskManager:
@@ -49,17 +51,15 @@ class TaskManager:
                         'product_name': parts[0].strip()
                     }
 
-                    platforms = parts[1].strip().split(' ')
                     time_parts = parts[2].strip().split(':')
                     product['day_collect_time'] = int(time_parts[0]) * 3600 + int(time_parts[1]) * 60
 
+                    platforms = parts[1].strip().split(' ')
                     for platform in platforms:
-                        if platform == '京东':
-                            product['platform'] = 1
-                            product_list.append(product)
-                        elif platform == '淘宝':
-                            product['platform'] = 2
-                            product_list.append(product)
+                        platform_value = PlatformUtil.get().get_value(platform)
+                        if platform_value > 0:
+                            product['platform'] = platform_value
+                            product_list.append(json.loads(json.dumps(product)))
                         else:
                             print(f'不支持平台: {platform}')
                             continue

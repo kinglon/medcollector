@@ -5,6 +5,8 @@ from datetime import datetime
 
 import openpyxl
 
+from platformutil import PlatformUtil
+
 
 # 保存表格文件
 def save_excel_file(save_path, excel_file_name, products):
@@ -29,10 +31,7 @@ def save_excel_file(save_path, excel_file_name, products):
                 column += 1
                 sheet.cell(row, column, datetime.fromtimestamp(product['collect_time']).strftime('%Y-%m-%d %H:%M'))
                 column += 1
-                if product['platform'] == 1:
-                    sheet.cell(row, column, '京东')
-                elif product['platform'] == 2:
-                    sheet.cell(row, column, '淘宝')
+                sheet.cell(row, column, PlatformUtil.get().get_chn_name(product['platform']))
                 column += 1
                 if 'product_name' in product:
                     sheet.cell(row, column, product['product_name'])

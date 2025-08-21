@@ -10,6 +10,7 @@ from extractspecific import ExtractSpecific
 from jingdong.JingDongCollector import JingDongCollector
 from jscodeutil import JsCodeUtil
 from logutil import LogUtil
+from platformutil import PlatformUtil
 from setting import Setting
 from taobao.TaoBaoCollector import TaoBaoCollector
 from taskmanager import TaskManager
@@ -29,10 +30,9 @@ def collect_thread(collector_name_prefix, collector_index):
         for _ in range(10):
             # 启动浏览器
             print('启动浏览器')
-            if task['platform'] == 1:
-                browser_name = 'jingdong' + collector_index
-            elif task['platform'] == 2:
-                browser_name = 'taobao' + collector_index
+            platform_eng_name = PlatformUtil.get().get_eng_name(task['platform'])
+            if len(platform_eng_name) > 0:
+                browser_name = platform_eng_name + collector_index
             else:
                 print(f'不支持平台：{task["platform"]}')
                 return
@@ -77,10 +77,7 @@ def collect_thread(collector_name_prefix, collector_index):
 
                 current_file_path = os.path.dirname(os.path.abspath(__file__))
                 save_path = os.path.join(current_file_path, 'data')
-                if task['platform'] == 1:
-                    save_path = os.path.join(save_path, '京东')
-                elif task['platform'] == 2:
-                    save_path = os.path.join(save_path, '淘宝')
+                save_path = os.path.join(save_path, PlatformUtil.get_chn_name(task['platform']))
                 os.makedirs(save_path, exist_ok=True)
                 excel_file_name = task['product_name']+'_'+datetime.now().strftime('%Y%m%d')+'.xlsx'
                 excelutil.save_excel_file(save_path, excel_file_name, controller.products)
