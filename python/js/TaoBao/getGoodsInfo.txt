@@ -10,7 +10,7 @@ function parseProductInfo() {
 
             // 提取产品名称
             const nameElement = card.querySelector('.title--qJ7Xg_90 span');
-            const productName = nameElement ? nameElement.textContent.trim() : '';
+            const goodsTitle = nameElement ? nameElement.textContent.trim() : '';
 
             // 提取产品价格
             const priceInt = card.querySelector('.priceInt--yqqZMJ5a');
@@ -33,14 +33,14 @@ function parseProductInfo() {
             // 构建产品信息对象
             const productInfo = {
                 product_sku: productSku,
-                product_name: productName,
+                goods_title: goodsTitle,
                 product_price: productPrice,
                 shop_name: shopName,
                 product_link: productLink
             };
 
             // 验证必要字段
-            if (productSku && productName) {
+            if (productSku && goodsTitle) {
                 productList.push(productInfo);
             }
 

@@ -6,7 +6,7 @@ function parseProductInfo() {
     const productSku = card.getAttribute('data-sku') || '';
 
     const nameElement = card.querySelector('span[title]');
-    const productName = nameElement ? nameElement.getAttribute('title') : '';
+    const goodsTitle = nameElement ? nameElement.getAttribute('title') : '';
 
     const priceElement = card.querySelector('._price_1tn4o_13');
     const originalPriceElement = card.querySelector('._gray_1tn4o_48');
@@ -36,12 +36,16 @@ function parseProductInfo() {
 
     const productInfo = {
       product_sku: productSku,
-      product_name: productName,
+      goods_title: goodsTitle,
       product_price: productPrice || '',
       coupon_price: couponPrice || '',
       shop_name: shopName
     };
 
+    // 验证必要字段
+    if (productSku && goodsTitle) {
+        productList.push(productInfo);
+    }
     productList.push(productInfo);
   });
 

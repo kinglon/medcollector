@@ -1,22 +1,27 @@
 产品基本信息
 {
 	product_sku 产品编号
+	goods_title 商品标题
 	product_name 产品名称
+	manufactor 生产厂家
 	product_price 产品价格 "12.22"
 	coupon_price 券后价格 "12.22"
 	product_specific 产品规格
 	box_count 盒数
 	shop_name 店铺名称
+	shop_zhuti 店铺主体
+	shop_province 店铺省份
 	shop_id 店铺ID
+	expired_date_utc 有效期时间戳，秒，int	 
 	product_link 产品链接，https://item.jd.com/10127988752159.html
 }
 
-平台：1 京东  2 淘宝
+平台：1 京东  2 淘宝 3药师帮
 
 采集的产品信息
 {
 	task_id 任务id	
-	platform 平台
+	platform 平台数值
 	collect_time utc时间戳，秒，int	
 	产品基本信息
 }
@@ -25,7 +30,7 @@
 {
 	id
 	product_name 产品名称	
-	platform 平台
+	platform 平台数值
 	enable 标志是否开启采集
 	day_collect_time 每天定时采集时间，从0点开始经过的秒数
 	collecting 标志是否正在采集 0未采集 1采集中

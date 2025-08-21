@@ -73,7 +73,8 @@ def collect_thread(collector_name_prefix, collector_index):
                     product['task_id'] = task['id']
                     product['platform'] = task['platform']
                     product['collect_time'] = int(datetime.now().timestamp())
-                    product['product_specific'] = specific_extractor.get_specific(product['product_name'])
+                    product['product_specific'] = specific_extractor.get_specific(product['goods_title'])
+                    product['product_name'] = task['product_name']
 
                 current_file_path = os.path.dirname(os.path.abspath(__file__))
                 save_path = os.path.join(current_file_path, 'data')
