@@ -41,8 +41,12 @@ class YaoShiBangCollector(CollectorBase):
 
             # 如果有引导提示，关闭它们
             while True:
-                buttons = self.web_driver.find_elements(By.XPATH,
+                elements = self.web_driver.find_elements(By.XPATH,
                                                         "//button[.//span[contains(text(), '下一步') or contains(text(), '知道了')]]")
+                buttons = []
+                for element in elements:
+                    if element.is_displayed():
+                        buttons.append(element)
                 if len(buttons) == 0:
                     break
 
@@ -187,7 +191,7 @@ class YaoShiBangCollector(CollectorBase):
             goods['product_sku'] = match.group(1)
 
             # 产品链接加上host
-            goods['product_link'] = 'https://dian.ysbang.cn/index.html' + goods['product_link']
+            goods['product_link'] = 'https://dian2.ysbang.cn' + goods['product_link']
 
             found = False
             for product in self.products:

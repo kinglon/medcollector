@@ -75,3 +75,4 @@ window.open = function(url) {
     return null; // 阻止打开
 };
 const products = parseProductInfo();
+return JSON.stringify(products)

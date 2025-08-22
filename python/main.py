@@ -83,7 +83,7 @@ def collect_thread(collector_name_prefix, collector_index):
 
                 current_file_path = os.path.dirname(os.path.abspath(__file__))
                 save_path = os.path.join(current_file_path, 'data')
-                save_path = os.path.join(save_path, PlatformUtil.get_chn_name(task['platform']))
+                save_path = os.path.join(save_path, PlatformUtil.get().get_chn_name(task['platform']))
                 os.makedirs(save_path, exist_ok=True)
                 excel_file_name = task['product_name']+'_'+datetime.now().strftime('%Y%m%d')+'.xlsx'
                 excelutil.save_excel_file(save_path, excel_file_name, controller.products)

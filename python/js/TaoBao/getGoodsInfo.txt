@@ -26,17 +26,12 @@ function parseProductInfo() {
             const shopElement = card.querySelector('.shopNameText--DmtlsDKm');
             const shopName = shopElement ? shopElement.textContent.trim() : '';
 
-            // 提取产品链接
-            const productLink = card.getAttribute('href') ?
-                'https:' + card.getAttribute('href') : '';
-
             // 构建产品信息对象
             const productInfo = {
                 product_sku: productSku,
                 goods_title: goodsTitle,
                 product_price: productPrice,
-                shop_name: shopName,
-                product_link: productLink
+                shop_name: shopName
             };
 
             // 验证必要字段
