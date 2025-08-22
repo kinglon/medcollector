@@ -31,6 +31,7 @@ class JingDongCollector(CollectorBase):
                 try:
                     element = self.web_driver.find_element(By.ID, 'key')
                     element.send_keys(self.product_name+Keys.ENTER)
+                    time.sleep(2)
                     ok = True
                     break
                 except NoSuchElementException:
@@ -38,6 +39,16 @@ class JingDongCollector(CollectorBase):
             if not ok:
                 print('输入搜索关键词失败')
                 return False
+
+            # 点击按价格排序按钮
+            # noinspection PyBroadException
+            try:
+                price_sort_button = self.web_driver.find_element(By.XPATH,
+                                                        '//div[contains(@class, "_sort-tag_hmrt5_2")]//span[text()="价格"]/..')
+                price_sort_button.click()
+                time.sleep(1)
+            except Exception:
+                pass
 
             # 逐页采集
             page = 1

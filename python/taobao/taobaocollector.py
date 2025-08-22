@@ -31,6 +31,7 @@ class TaoBaoCollector(CollectorBase):
                 try:
                     element = self.web_driver.find_element(By.ID, 'q')
                     element.send_keys(self.product_name+Keys.ENTER)
+                    time.sleep(2)
                     ok = True
                     break
                 except NoSuchElementException:
