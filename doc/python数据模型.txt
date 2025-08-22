@@ -12,7 +12,7 @@
 	shop_zhuti 店铺主体
 	shop_province 店铺省份
 	shop_id 店铺ID
-	expired_date_utc 有效期时间戳，秒，int	 
+	expired_date 有效期
 	product_link 产品链接，https://item.jd.com/10127988752159.html
 }
 

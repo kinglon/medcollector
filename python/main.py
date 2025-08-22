@@ -7,13 +7,15 @@ from datetime import datetime
 import excelutil
 import myutil
 from extractspecific import ExtractSpecific
-from jingdong.JingDongCollector import JingDongCollector
+from jingdong.jingdongcollector import JingDongCollector
 from jscodeutil import JsCodeUtil
 from logutil import LogUtil
 from platformutil import PlatformUtil
 from setting import Setting
-from taobao.TaoBaoCollector import TaoBaoCollector
+from taobao.taobaocollector import TaoBaoCollector
 from taskmanager import TaskManager
+from yaoshibang.yaoshibangcollector import YaoShiBangCollector
+
 
 def collect_thread(collector_name_prefix, collector_index):
     collector_id = collector_name_prefix + '.' + collector_index
@@ -46,6 +48,8 @@ def collect_thread(collector_name_prefix, collector_index):
                 controller = JingDongCollector()
             elif task['platform'] == 2:
                 controller = TaoBaoCollector()
+            elif task['platform'] == 3:
+                controller = YaoShiBangCollector()
             else:
                 print(f'不支持平台：{task["platform"]}')
                 return

@@ -1,0 +1,77 @@
+function parseProductInfo() {
+    // 获取所有商品元素
+    const productElements = document.querySelectorAll('.all-goods-wrapper');
+    const products = [];
+
+    // 遍历所有商品元素
+    productElements.forEach(element => {
+        // 提取商品标题
+        const titleElement = element.querySelector('.goods-name span');
+        const goods_title = titleElement ? titleElement.textContent.trim() : '';
+
+        // 提取产品价格
+        const priceElement = element.querySelector('.goods-price-all');
+        let product_price = '';
+        if (priceElement) {
+            const priceText = priceElement.textContent.trim();
+            const priceMatch = priceText.match(/￥(\d+\.\d+)/);
+            product_price = priceMatch ? priceMatch[1] : '';
+        }
+
+        // 提取券后价格
+        const couponElement = element.querySelector('.dis-price span');
+        let coupon_price = '';
+        if (couponElement) {
+            const couponText = couponElement.textContent.trim();
+            const couponMatch = couponText.match(/¥(\d+\.\d+)/);
+            coupon_price = couponMatch ? couponMatch[1] : '';
+        }
+
+        // 提取店铺名称
+        const shopElement = element.querySelector('.goods-footer-info');
+        let shop_name = '';
+        if (shopElement) {
+            const shopText = shopElement.textContent.trim();
+            // 移除空元素和无关内容
+            shop_name = shopText.replace(/\s*<!---->\s*/g, '');
+        }
+
+        // 提取生产厂家
+        const manufacturerElement = element.querySelector('.goods-manufacturer');
+        const manufactor = manufacturerElement ? manufacturerElement.textContent.trim() : '';
+
+        // 提取有效期
+        const dateElement = element.querySelector('.goods-date');
+        let expired_date = '';
+        if (dateElement) {
+            const dateText = dateElement.textContent.trim();
+            const dateMatch = dateText.match(/有效期(\d{4}-\d{2}(?:-\d{2})?)/);
+            expired_date = dateMatch ? dateMatch[1] : '';
+        }
+
+        // 获取商品链接
+        window.product_link = ''
+        element.click()
+        let product_link = window.product_link
+
+        // 添加到产品数组
+        products.push({
+            goods_title,
+            product_price,
+            coupon_price,
+            shop_name,
+            manufactor,
+            expired_date,
+            product_link
+        });
+    });
+
+    return products;
+}
+
+// 拦截打开新窗口，获取打开链接
+window.open = function(url) {
+    window.product_link = url;
+    return null; // 阻止打开
+};
+const products = parseProductInfo();

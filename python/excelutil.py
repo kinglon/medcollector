@@ -85,8 +85,8 @@ def save_excel_file(save_path, excel_file_name, products):
                 # 药师帮，多一列，有效期
                 if platform_value == 3:
                     column += 1
-                    if 'expired_date_utc' in product:
-                        sheet.cell(row, column, datetime.fromtimestamp(product['expired_date_utc']).strftime('%Y-%m-%d'))
+                    if 'expired_date' in product:
+                        sheet.cell(row, column, product['expired_date'])
 
                 column += 1
                 if 'product_price' in product:
