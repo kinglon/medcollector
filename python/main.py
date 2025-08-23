@@ -77,6 +77,21 @@ def collect_thread(collector_name_prefix, collector_index):
                     product['box_count'] = ExtractSpecific.get_box_count(product['goods_title'])
                     product['product_name'] = task['product_name']
 
+                    # 价格调整成单盒价格
+                    if len(product['box_count']) > 0:
+                        # noinspection PyBroadException
+                        try:
+                            box_count = int(product['box_count'])
+                            if len(product['product_price']) > 0:
+                                product_price = str(round(float(product['product_price'])/box_count,2)).replace('.00', '')
+                                product['product_price'] = product_price
+                            if len(product['coupon_price']) > 0:
+                                coupon_price = str(round(float(product['coupon_price']) / box_count, 2)).replace('.00','')
+                                product['coupon_price'] = coupon_price
+                        except Exception:
+                            pass
+
+
                 current_file_path = os.path.dirname(os.path.abspath(__file__))
                 save_path = os.path.join(current_file_path, 'data')
                 save_path = os.path.join(save_path, PlatformUtil.get().get_chn_name(task['platform']))

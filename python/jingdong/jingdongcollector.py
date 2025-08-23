@@ -41,14 +41,27 @@ class JingDongCollector(CollectorBase):
                 return False
 
             # 点击按价格排序按钮
-            # noinspection PyBroadException
-            try:
-                price_sort_button = self.web_driver.find_element(By.XPATH,
-                                                        '//div[contains(@class, "_sort-tag_hmrt5_2")]//span[text()="价格"]/..')
-                price_sort_button.click()
+            print('点击按价格排序按钮')
+            ok = False
+            for _ in range(10):
                 time.sleep(1)
-            except Exception:
-                pass
+                # noinspection PyBroadException
+                try:
+                    # 根据图片判断是否已经从低到高
+                    element = self.web_driver.find_element(By.XPATH,
+                                        "//div[contains(@class, '_sort-tag-inner_') and contains(., '价格')]")
+                    image_element = element.find_element(By.XPATH, './/img')
+                    image_src = image_element.get_attribute("src")
+                    if 'ddf53912cae6970e' in image_src:
+                        ok = True
+                        break
+
+                    # 点下按钮
+                    element.click()
+                except Exception:
+                    pass
+            if not ok:
+                print('点击按价格排序按钮失败，忽略继续采集')
 
             # 逐页采集
             page = 1

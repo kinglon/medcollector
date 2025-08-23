@@ -10,31 +10,57 @@ class ExtractSpecific:
         self.init_patters()
 
     def init_patters(self):
-        # 单位1：g|mg|ug|ml|l
-        # 单位2：g|mg|ug|ml|l
-        # 包装单位：片|支|粒|瓶|板|袋
-        pattern = r"""
-                        \d+\.?\d*      # 数字（如50或0.1）
-                        (?:g|mg|ug|ml|l)    # 单位1
-                        \:             # 分隔符:
-                        \d+\.?\d*      # 数字（如50或0.1）
-                        (?:g|mg|ug|ml|l)    # 单位2
-                        \*             # 分隔符*
-                        \d+            # 数量
-                        (?:片|支|粒|瓶|板|袋)       # 包装单位
-                    """
-        self.patterns.append(pattern)
+        # 单位
+        unit = 'g|mg|ug|ml|l|粒|片|支|瓶|板|袋|丸'
 
-        # 单位：g|mg|ug|ml|l
-        # 包装单位：片|支|粒|瓶|板|袋
+        # 分隔符
+        seperator = ':*'
+
+        # 4个字段
         pattern = r"""
-                \d+\.?\d*      # 数字（如50或0.1）
-                (?:g|mg|ug|ml|l)    # 单位
-                \*             # 分隔符*
-                \d+            # 数量
-                (?:片|支|粒|瓶|板|袋)       # 包装单位
-            """
-        self.patterns.append(pattern)
+                    \d+\.?\d*      # 数字
+                    (?:UNIT)       # 单位
+                    [SEPERATOR]    # 分隔符
+                    \d+\.?\d*      # 数字
+                    (?:UNIT)       # 单位
+                    [SEPERATOR]    # 分隔符
+                    \d+            # 数字
+                    (?:UNIT)       # 单位
+                    [SEPERATOR]    # 分隔符
+                    \d+            # 数字
+                    (?:UNIT)       # 单位
+                """
+        self.patterns.append(pattern.replace('UNIT', unit).replace('SEPERATOR', seperator))
+
+        # 3个字段
+        pattern = r"""
+                    \d+\.?\d*      # 数字
+                    (?:UNIT)       # 单位
+                    [SEPERATOR]    # 分隔符
+                    \d+\.?\d*      # 数字
+                    (?:UNIT)       # 单位
+                    [SEPERATOR]    # 分隔符
+                    \d+            # 数字
+                    (?:UNIT)       # 单位
+                """
+        self.patterns.append(pattern.replace('UNIT', unit).replace('SEPERATOR', seperator))
+
+        # 2个字段
+        pattern = r"""
+                    \d+\.?\d*      # 数字
+                    (?:UNIT)       # 单位
+                    [SEPERATOR]    # 分隔符
+                    \d+\.?\d*      # 数字
+                    (?:UNIT)       # 单位
+                """
+        self.patterns.append(pattern.replace('UNIT', unit).replace('SEPERATOR', seperator))
+
+        # 1个字段
+        pattern = r"""
+                    \d+\.?\d*      # 数字
+                    (?:UNIT)       # 单位
+                """
+        self.patterns.append(pattern.replace('UNIT', unit).replace('SEPERATOR', seperator))
 
     # 从商品标题提取商品规格
     def get_specific(self, goods_title):
@@ -42,28 +68,38 @@ class ExtractSpecific:
         goods_title = goods_title.replace(' ', '').replace('：', ':').lower()
         for pattern in self.patterns:
             matches = re.findall(pattern, goods_title, re.VERBOSE)
-            if len(matches) > 0 and len(matches[0]) > 0:
-                return matches[0]
+            if matches and len(matches) > 0:
+                return matches[-1]
         return ''
 
     # 从商品标题提取盒数
     @staticmethod
     def get_box_count(goods_title):
-        goods_title = goods_title.replace(' ', '')
+        # 明确说明，几盒装
+        goods_title = goods_title.replace(' ', '').replace('盒包邮', '')
         match = re.search(r'(\d+)盒装', goods_title)
         if match:
             box_count = match.group(1)  # 提取数字部分
             return box_count
-        else:
-            return ''
+
+        # 含在规格里面，0.15g:12.5mg*28片/盒，按1盒算
+        if '/盒' in goods_title:
+            return '1'
+
+        return ''
 
 def test():
     extracter = ExtractSpecific()
     goods_titles = [
+        '35盒包邮 倍悦 厄贝沙坦氢氯噻嗪片150mg*12.5mg*7片*4板',
         '诺得尚缬沙坦氢氯噻嗪片 80mg:12.5mg*14片',
         '倍悦厄贝沙坦氢氯噻嗪片 0.15g:12.5mg*28片',
         '倍悦厄贝沙坦氢氯噻嗪片 150mg:12.5mg*28片',
-        '倍怡 50mg：12.5mg*28片'
+        '倍怡 50mg：12.5mg*28片',
+        '10盒包邮 金花 金天格胶囊0.4g*12粒*2板',
+        '20盒包邮 倍怡 氯沙坦钾片100mg*7片*2板',
+        '10盒包邮 金花 金天格胶囊0.4g*12粒',
+        '40瓶包邮 上龙 六味地黄丸(浓缩丸)200丸'
     ]
     for good_title in goods_titles:
         print(extracter.get_specific(good_title))

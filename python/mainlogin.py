@@ -9,7 +9,7 @@ from setting import Setting
 
 
 def login_jingdong():
-    for i in range(Setting.get().collector_count):
+    for i in range(Setting.get().jingdong_account_count):
         print(f'第{i+1}个采集器登录')
 
         # 启动浏览器
@@ -37,7 +37,7 @@ def login_jingdong():
     print('完成')
 
 def login_taobao():
-    for i in range(Setting.get().collector_count):
+    for i in range(Setting.get().taobao_account_count):
         print(f'第{i + 1}个采集器登录')
 
         # 启动浏览器
@@ -63,7 +63,7 @@ def login_taobao():
     print('完成')
 
 def login_yaoshibang():
-    for i in range(Setting.get().collector_count):
+    for i in range(Setting.get().yaoshibang_account_count):
         print(f'第{i + 1}个采集器登录')
 
         # 启动浏览器

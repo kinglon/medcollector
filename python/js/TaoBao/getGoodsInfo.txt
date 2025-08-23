@@ -26,12 +26,20 @@ function parseProductInfo() {
             const shopElement = card.querySelector('.shopNameText--DmtlsDKm');
             const shopName = shopElement ? shopElement.textContent.trim() : '';
 
+            // 提取店铺省份
+            const provinceElements = card.getElementsByClassName('procity--wlcT2xH9');
+            var shopProvince = '';
+            Array.from(provinceElements).forEach(provinceElement => {
+                shopProvince += provinceElement.innerText
+            });
+
             // 构建产品信息对象
             const productInfo = {
                 product_sku: productSku,
                 goods_title: goodsTitle,
                 product_price: productPrice,
-                shop_name: shopName
+                shop_name: shopName,
+                shop_province: shopProvince
             };
 
             // 验证必要字段
