@@ -54,16 +54,18 @@ function parseProductInfo() {
         element.click()
         let product_link = window.product_link
 
-        // 添加到产品数组
-        products.push({
-            goods_title,
-            product_price,
-            coupon_price,
-            shop_name,
-            manufactor,
-            expired_date,
-            product_link
-        });
+        // 验证必要字段
+        if (goods_title) {
+            products.push({
+                goods_title,
+                product_price,
+                coupon_price,
+                shop_name,
+                manufactor,
+                expired_date,
+                product_link
+            })
+        }
     });
 
     return products;

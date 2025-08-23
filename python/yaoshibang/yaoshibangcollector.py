@@ -32,6 +32,7 @@ class YaoShiBangCollector(CollectorBase):
                     element = self.web_driver.find_element(By.ID, 'searchKey')
                     element.send_keys(self.product_name+Keys.ENTER)
                     ok = True
+                    time.sleep(2)
                     break
                 except NoSuchElementException:
                     pass

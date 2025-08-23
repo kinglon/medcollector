@@ -1,3 +1,7 @@
+# 平台指
+JINGDONG_PLATFORM_VALUE = 1
+TAOBAO_PLATFORM_VALUE = 2
+YAOSHIBANG_PLATFORM_VALUE = 3
 
 # 平台数值、英文名、中文名之间的转换
 class PlatformItem:
@@ -23,9 +27,9 @@ class PlatformUtil:
     def __init__(self):
         # 支持的平台列表
         self.platforms = []
-        self.platforms.append(PlatformItem(1, 'jingdong', '京东'))
-        self.platforms.append(PlatformItem(2, 'taobao', '淘宝'))
-        self.platforms.append(PlatformItem(3, 'yaoshibang', '药师帮'))
+        self.platforms.append(PlatformItem(JINGDONG_PLATFORM_VALUE, 'jingdong', '京东'))
+        self.platforms.append(PlatformItem(TAOBAO_PLATFORM_VALUE, 'taobao', '淘宝'))
+        self.platforms.append(PlatformItem(YAOSHIBANG_PLATFORM_VALUE, 'yaoshibang', '药师帮'))
 
     # 根据名字获取平台数值，返回0表示没找到
     def get_value(self, name):

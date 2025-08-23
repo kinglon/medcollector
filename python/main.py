@@ -6,6 +6,7 @@ from datetime import datetime
 
 import excelutil
 import myutil
+from browsermanager import BrowserManager
 from extractspecific import ExtractSpecific
 from jingdong.jingdongcollector import JingDongCollector
 from jscodeutil import JsCodeUtil
@@ -23,22 +24,17 @@ def collect_thread(collector_name_prefix, collector_index):
 
     while True:
         # 获取任务
-        task = TaskManager.get().get_task(collector_id)
-        if task is None:
-            print('没有采集任务')
+        result = TaskManager.get().get_task(collector_id)
+        if result is None:
+            print('没有采集任务或没有可用浏览器')
             time.sleep(60)
             continue
 
+        task = result[0]
+        browser_name = result[1]
         for _ in range(10):
             # 启动浏览器
-            print('启动浏览器')
-            platform_eng_name = PlatformUtil.get().get_eng_name(task['platform'])
-            if len(platform_eng_name) > 0:
-                browser_name = platform_eng_name + collector_index
-            else:
-                print(f'不支持平台：{task["platform"]}')
-                return
-
+            print(f'启动浏览器: {browser_name}')
             web_driver = myutil.start_browser(browser_name)
             if web_driver is None:
                 time.sleep(60)
@@ -95,6 +91,9 @@ def collect_thread(collector_name_prefix, collector_index):
 def main():
     # 加载JS代码
     JsCodeUtil.load_js_code()
+
+    TaskManager.get().init()
+    BrowserManager.get().init()
 
     # 获取本机IP作为采集器名字前缀
     collector_name_prefix = ''

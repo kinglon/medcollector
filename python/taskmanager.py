@@ -4,6 +4,7 @@ import threading
 import uuid
 from datetime import datetime, timedelta
 
+from browsermanager import BrowserManager
 from platformutil import PlatformUtil
 
 
@@ -21,8 +22,15 @@ class TaskManager:
         # 锁
         self.lock = threading.Lock()
 
-        # 任务
+        # 任务列表
         self.task_list = []
+
+        # 正在采集的任务使用的浏览器, key: task id, value: browser name
+        self.using_browser = {}
+
+    # 为了提前单例实例化
+    def init(self):
+        pass
 
     def __load(self):
         try:
@@ -67,6 +75,11 @@ class TaskManager:
             # 更新任务列表，找不到对应产品去除，找到产品更新配置
             new_task_list = []
             for task in self.task_list:
+                # 正在采集的任务，不能去除
+                if task['collecting']:
+                    new_task_list.append(task)
+                    continue
+
                 for product in product_list:
                     if task['product_name'] == product['product_name'] and task['platform'] == product['platform']:
                         task['day_collect_time'] = product['day_collect_time']
@@ -102,7 +115,7 @@ class TaskManager:
         except Exception as e:
             print(f'保存采集任务遇到问题: {e}')
 
-    # 返回None，表示没有任务待采集
+    # 返回None，表示没有任务待采集，否则返回 （task, browser name）
     def get_task(self, collector_id):
         with self.lock:
             # 重新加载产品设置
@@ -111,7 +124,16 @@ class TaskManager:
             # 当前已经有分配采集任务，直接返回
             for task in self.task_list:
                 if task['collecting'] and task['collector_id'] == collector_id:
-                    return task
+                    if task['id'] in self.using_browser:
+                        browser_name = self.using_browser[task['id']]
+                    else:
+                        browser_name = BrowserManager.get().get_browser(task['platform'])
+                    if len(browser_name) == 0:
+                        print('没有可用浏览器')
+                        return None
+                    else:
+                        self.using_browser[task['id']] = browser_name
+                        return task, browser_name
 
             now = int(datetime.now().timestamp())
             for task in self.task_list:
@@ -130,11 +152,17 @@ class TaskManager:
                         can_assign = True
 
                 if can_assign:
+                    browser_name = BrowserManager.get().get_browser(task['platform'])
+                    if len(browser_name) == 0:
+                        continue
+
                     task['collecting'] = True
                     task['begin_collect_time'] = now
                     task['collector_id'] = collector_id
                     self.__save()
-                    return task
+
+                    self.using_browser[task['id']] = browser_name
+                    return task, browser_name
 
             return None
 
@@ -145,4 +173,8 @@ class TaskManager:
                     task['collecting'] = False
                     task['finish_collect_time'] = int(datetime.now().timestamp())
                     self.__save()
+
+                    if task_id in self.using_browser:
+                        BrowserManager.get().release_browser(self.using_browser[task_id])
+                        del self.using_browser[task_id]
                     break

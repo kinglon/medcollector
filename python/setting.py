@@ -23,6 +23,15 @@ class Setting:
         # 药师帮翻页间隔，秒
         self.yaoshibang_interval = 1
 
+        # 京东账号个数
+        self.jingdong_account_count = 1
+
+        # 淘宝账号个数
+        self.taobao_account_count = 1
+
+        # 药师帮账号个数
+        self.yaoshibang_account_count = 1
+
         # 界面交互每次等待的秒数
         self.wait_seconds_per_time = 0.1
 
@@ -68,6 +77,12 @@ class Setting:
                     self.taobao_interval = int(value) / 1000
                 elif key == '药师帮翻页间隔':
                     self.yaoshibang_interval = int(value) / 1000
+                elif key == '京东账号个数':
+                    self.jingdong_account_count = int(value)
+                elif key == '淘宝账号个数':
+                    self.taobao_account_count = int(value)
+                elif key == '药师帮账号个数':
+                    self.yaoshibang_account_count = int(value)
                 elif key == '界面交互每次等待的毫秒数':
                     self.wait_seconds_per_time = int(value) / 1000
                 elif key == '界面交互等待次数_本地':
