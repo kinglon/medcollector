@@ -7,7 +7,7 @@ from django.forms import model_to_dict
 from django.http import JsonResponse, HttpResponseNotAllowed
 
 from .errorcode import ErrorCode
-from .models import Goods
+from .models import Goods, Shop
 from .utils import *
 
 logger = logging.getLogger('goods')
@@ -28,7 +28,15 @@ def create_goods(request):
         for request_body in request_bodies:
             valid_keys = [field.name for field in Goods._meta.get_fields()]
             goods_data = {key: value for key, value in request_body.items() if key in valid_keys}
-            Goods.objects.update_or_create(product_name=goods_data['product_name'],
+
+            # 获取店铺信息
+            shop = Shop.objects.filter(shop_name=goods_data['shop_name']).first()
+            if shop:
+                goods_data['shop_zhuti'] = shop.shop_zuti
+                if 'shop_province' not in goods_data or len(goods_data['shop_province']) == 0:
+                    goods_data['shop_province'] = shop.shop_province
+
+            Goods.objects.update_or_create(product_id=goods_data['product_id'],
                                            platform=goods_data['platform'],
                                            product_sku=goods_data['product_sku'],
                                            defaults=goods_data)
@@ -49,7 +57,7 @@ def list_goods(request):
             return JsonResponse(make_response_body(code=ErrorCode.WRONG_PARAM, msg=ErrorCode.WRONG_PARAM_MSG))
 
         # 获取筛查条件
-        search_keys = ['product_name', 'platform', 'product_specific']
+        search_keys = ['product_id', 'platform', 'product_specific']
         search_conditions = {}
         for search_key in search_keys:
             if search_key in request.GET:

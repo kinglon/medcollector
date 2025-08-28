@@ -2,13 +2,18 @@ from django.db import models
 
 
 class Goods(models.Model):
-    # 采集时间戳，utc，单位秒
-    collect_time = models.IntegerField(
+    # 产品ID
+    product_id = models.IntegerField(
         null=False
     )
 
     # 平台，1 京东 2 淘宝 3 药师帮
     platform = models.IntegerField(
+        null=False
+    )
+
+    # 采集时间戳，utc，单位秒
+    collect_time = models.IntegerField(
         null=False
     )
 
@@ -126,6 +131,31 @@ class Goods(models.Model):
     class Meta:
         db_table = 'goods'  # 数据库表名
         indexes = [
-            models.Index(fields=['product_name', 'platform'], name='idx_product_name_platform'),
-            models.Index(fields=['shop_name'], name='idx_shop_name')
+            models.Index(fields=['product_id', 'platform']),
+            models.Index(fields=['shop_name'])
+        ]
+
+class Shop(models.Model):
+    # 店铺名称
+    shop_name = models.CharField(
+        max_length=100,
+        null=False
+    )
+
+    # 店铺主体
+    shop_zhuti = models.CharField(
+        max_length=100,
+        null=False
+    )
+
+    # 店铺省份
+    shop_province = models.CharField(
+        max_length=50,
+        default=''
+    )
+
+    class Meta:
+        db_table = 'shop'  # 数据库表名
+        indexes = [
+            models.Index(fields=['shop_name'])
         ]
