@@ -1,3 +1,16 @@
+产品设置
+[ {
+	id 产品id，utc时间戳+10000内随机数
+	name 产品名称
+	platform: [{ 平台
+		id 平台id， 1 京东  2 淘宝 3药师帮
+		name 平台名称
+		day_collect_time 每天采集的时间点
+		enable 是否开启
+		finish_collect_time 最新采集时间
+	}]
+} ]
+
 产品基本信息
 {
 	product_sku 产品编号
