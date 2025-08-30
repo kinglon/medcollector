@@ -3,8 +3,10 @@
 #include <QShortcut>
 #include "uiutil.h"
 #include <QMenu>
+#include <QFileDialog>
 #include "productmanager.h"
 #include "productdialog.h"
+#include "importshopcontroller.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -31,6 +33,7 @@ void MainWindow::initCtrls()
 
     connect(ui->addButton, &QPushButton::clicked, this, &MainWindow::onAddButton);
     connect(ui->searchButton, &QPushButton::clicked, this, &MainWindow::onSearchButton);
+    connect(ui->pushButtonImportShop, &QPushButton::clicked, this, &MainWindow::onImportShopButton);
 }
 
 void MainWindow::initProductTableView()
@@ -223,4 +226,26 @@ void MainWindow::onDeleteProductTableView(int row)
 
     ProductManager::getInstance()->deleteProduct(productName, platformName);
     updateProductTableView(ProductManager::getInstance()->m_productJsonArray);
+}
+
+void MainWindow::onImportShopButton()
+{
+    QString filePath = QFileDialog::getOpenFileName(
+        this,                          // 父窗口指针
+        QString::fromWCharArray(L"选择店铺 Excel 文件"),                // 对话框标题
+        QDir::homePath(),                 // 默认路径（如用户主目录）
+        QString::fromWCharArray(L"Excel 文件 (*.xlsx)")       // 文件过滤器
+    );
+
+    if (filePath.isEmpty()) {
+        return;
+    }
+
+    ImportShopController* controller = new ImportShopController();
+    controller->m_parentWindow = this;
+    controller->m_excelFilePath = filePath;
+    connect(controller, &ImportShopController::runFinish, this, [controller]() {
+        controller->deleteLater();
+    }, Qt::QueuedConnection);
+    controller->run();
 }

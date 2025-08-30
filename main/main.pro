@@ -15,10 +15,13 @@ SOURCES += \
     Utility/ImPath.cpp \
     Utility/LogBuffer.cpp \
     Utility/LogUtil.cpp \
+    Utility/SyncHttpClient.cpp \
+    Utility/qcompressor.cpp \
     goodshttpclient.cpp \
     goodswindow.cpp \
     httpclientbase.cpp \
     imagedialog.cpp \
+    importshopcontroller.cpp \
     loginwindow.cpp \
     main.cpp \
     mainwindow.cpp \
@@ -28,6 +31,7 @@ SOURCES += \
     productdialog.cpp \
     productmanager.cpp \
     settingmanager.cpp \
+    shophttpclient.cpp \
     uiutil.cpp
 
 HEADERS += \
@@ -38,11 +42,14 @@ HEADERS += \
     Utility/LogBuffer.h \
     Utility/LogMacro.h \
     Utility/LogUtil.h \
+    Utility/SyncHttpClient.h \
+    Utility/qcompressor.h \
     datamodel.h \
     goodshttpclient.h \
     goodswindow.h \
     httpclientbase.h \
     imagedialog.h \
+    importshopcontroller.h \
     loginwindow.h \
     mainwindow.h \
     modifypassworddialog.h \
@@ -51,6 +58,7 @@ HEADERS += \
     productdialog.h \
     productmanager.h \
     settingmanager.h \
+    shophttpclient.h \
     uiutil.h
 
 FORMS += \
@@ -71,3 +79,7 @@ DEFINES += QT_MESSAGELOGCONTEXT
 
 RESOURCES += \
     resource.qrc
+
+# QXlsx
+include(../QXlsx/QXlsx.pri)
+INCLUDEPATH += ../QXlsx/header/

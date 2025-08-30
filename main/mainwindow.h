@@ -30,6 +30,8 @@ private slots:
 
     void onSearchButton();
 
+    void onImportShopButton();
+
     void onEditProductTableView(int row);
     void onDeleteProductTableView(int row);
 

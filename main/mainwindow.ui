@@ -59,7 +59,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="pushButtonExportShop">
+       <widget class="QPushButton" name="pushButtonImportShop">
         <property name="text">
          <string>导入店铺</string>
         </property>
