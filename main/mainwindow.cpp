@@ -3,6 +3,7 @@
 #include <QShortcut>
 #include "uiutil.h"
 #include <QMenu>
+#include <QTimer>
 #include <QFileDialog>
 #include "productmanager.h"
 #include "productdialog.h"
@@ -34,6 +35,27 @@ void MainWindow::initCtrls()
     connect(ui->addButton, &QPushButton::clicked, this, &MainWindow::onAddButton);
     connect(ui->searchButton, &QPushButton::clicked, this, &MainWindow::onSearchButton);
     connect(ui->pushButtonImportShop, &QPushButton::clicked, this, &MainWindow::onImportShopButton);
+
+    connect(ui->pushButtonJingDongLogin, &QPushButton::clicked, this, [this]() {
+        onLoginButton(QString::fromWCharArray(L"京东"));
+    });
+    connect(ui->pushButtonTaoBaoLogin, &QPushButton::clicked, this, [this]() {
+        onLoginButton(QString::fromWCharArray(L"淘宝"));
+    });
+    connect(ui->pushButtonYaoShiBangLogin, &QPushButton::clicked, this, [this]() {
+        onLoginButton(QString::fromWCharArray(L"药师帮"));
+    });
+
+    connect(ui->pushButtonStartCollector, &QPushButton::clicked, this, [this]() {
+        if (!m_collectorController.startCollector())
+        {            
+            UiUtil::showTip(QString::fromWCharArray(L"启动采集器失败"));
+        }
+    });
+
+    QTimer* timer = new QTimer(this);
+    connect(timer, &QTimer::timeout, this, &MainWindow::onUpdateProductCollectFinishTime);
+    timer->start(5000);
 }
 
 void MainWindow::initProductTableView()
@@ -94,7 +116,7 @@ void MainWindow::updateProductTableView(const QJsonArray& productJsonArray)
             if (platformJsonObject.contains("finish_collect_time"))
             {
                 int utcTs = platformJsonObject["finish_collect_time"].toInt();
-                utcString = QDateTime::fromSecsSinceEpoch(utcTs).toString("yyyy-MM-dd mm:ss");
+                utcString = QDateTime::fromSecsSinceEpoch(utcTs).toString("yyyy-MM-dd hh:mm");
             }
             item = new QStandardItem(utcString);
             item->setTextAlignment(Qt::AlignCenter);
@@ -158,16 +180,14 @@ void MainWindow::onSearchButton()
     }
 }
 
-void MainWindow::onEditProductTableView(int row)
+bool MainWindow::getProductByRow(int row, QString& productName, QString& platformName)
 {
-    QString productName;
     QStandardItem* item = m_productViewModel.item(row, 0);
     if (item)
     {
         productName = item->text();
     }
 
-    QString platformName;
     item = m_productViewModel.item(row, 1);
     if (item)
     {
@@ -176,9 +196,21 @@ void MainWindow::onEditProductTableView(int row)
 
     if (productName.isEmpty() || platformName.isEmpty())
     {
-        qCritical("failed to edit product, product name: %s, platform: %s",
+        qCritical("failed to get product, product name: %s, platform: %s",
                   productName.toStdString().c_str(),
                   platformName.toStdString().c_str());
+        return false;
+    }
+
+    return true;
+}
+
+void MainWindow::onEditProductTableView(int row)
+{
+    QString productName;
+    QString platformName;
+    if (!getProductByRow(row, productName, platformName))
+    {
         return;
     }
 
@@ -203,24 +235,9 @@ void MainWindow::onDeleteProductTableView(int row)
     }
 
     QString productName;
-    QStandardItem* item = m_productViewModel.item(row, 0);
-    if (item)
-    {
-        productName = item->text();
-    }
-
     QString platformName;
-    item = m_productViewModel.item(row, 1);
-    if (item)
+    if (!getProductByRow(row, productName, platformName))
     {
-        platformName = item->text();
-    }
-
-    if (productName.isEmpty() || platformName.isEmpty())
-    {
-        qCritical("failed to delete product, product name: %s, platform: %s",
-                  productName.toStdString().c_str(),
-                  platformName.toStdString().c_str());
         return;
     }
 
@@ -248,4 +265,39 @@ void MainWindow::onImportShopButton()
         controller->deleteLater();
     }, Qt::QueuedConnection);
     controller->run();
+}
+
+void MainWindow::onLoginButton(QString platformName)
+{
+    if (!m_collectorController.login(platformName))
+    {        
+        UiUtil::showTip(QString::fromWCharArray(L"启动失败"));
+    }
+}
+
+void MainWindow::onUpdateProductCollectFinishTime()
+{
+    // 重新加载产品设置
+    ProductManager::getInstance()->load();
+
+    // 逐行更新采集完成时间
+    for (int row=0; row<m_productViewModel.rowCount(); row++)
+    {
+        QString productName;
+        QString platformName;
+        if (!getProductByRow(row, productName, platformName))
+        {
+            continue;
+        }
+
+        QJsonObject platformJsonObject = ProductManager::getInstance()->getProduct(productName, platformName);
+        if (platformJsonObject.contains("finish_collect_time"))
+        {
+            int utcTs = platformJsonObject["finish_collect_time"].toInt();
+            QString utcString = QDateTime::fromSecsSinceEpoch(utcTs).toString("yyyy-MM-dd hh:mm");
+            QStandardItem* item = new QStandardItem(utcString);
+            item->setTextAlignment(Qt::AlignCenter);
+            m_productViewModel.setItem(row, 4, item);
+        }
+    }
 }

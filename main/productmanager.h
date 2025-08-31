@@ -15,6 +15,8 @@ protected:
 public:
     static ProductManager* getInstance();
 
+    void load();
+
     void addProduct(const QString& productName, QJsonObject& platformJsonObject);
 
     void updateProduct(const QString& productName, QJsonObject& platformJsonObject);
@@ -28,8 +30,6 @@ public:
     QJsonObject getProduct(const QString& productName, const QString& platformName);
 
 private:
-    void load();
-
     void save();
 
     int getPlatformIdByName(const QString& name);

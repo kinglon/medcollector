@@ -1,5 +1,6 @@
 import json
 import logging
+from decimal import Decimal
 
 from django.core.paginator import Paginator
 from django.db.models import F
@@ -28,6 +29,11 @@ def create_goods(request):
         for request_body in request_bodies:
             valid_keys = [field.name for field in Goods._meta.get_fields()]
             goods_data = {key: value for key, value in request_body.items() if key in valid_keys}
+
+            if 'product_price' in goods_data:
+                goods_data['product_price'] = Decimal(goods_data['product_price'])
+            if 'coupon_price' in goods_data:
+                goods_data['coupon_price'] = Decimal(goods_data['coupon_price'])
 
             # 获取店铺信息
             shop = Shop.objects.filter(shop_name=goods_data['shop_name']).first()

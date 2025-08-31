@@ -1,6 +1,9 @@
 import sys
 import time
 
+import win32api
+import win32event
+import winerror
 from selenium.common import NoSuchElementException
 from selenium.webdriver.common.by import By
 
@@ -89,6 +92,12 @@ def login_yaoshibang():
     print('完成')
 
 if __name__ == '__main__':
+    mutex_name = "YaoPin_Login_SingleInstance_Mutex"
+    mutex = win32event.CreateMutex(None, False, mutex_name)
+    if win32api.GetLastError() == winerror.ERROR_ALREADY_EXISTS:
+        print("登录程序已在运行，请勿重复启动！")
+        sys.exit(1)
+
     if sys.argv[1] == '1':
         # 京东平台
         login_jingdong()

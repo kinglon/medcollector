@@ -50,6 +50,12 @@ class Setting:
         # 采集器个数
         self.collector_count = 1
 
+        # 保存方式，0保存到本地excel文件，1保存到数据库服务器
+        self.save_mode = 1
+
+        # 数据库服务器地址
+        self.database_host = ''
+
         self.load()
 
     def load(self):
@@ -95,3 +101,7 @@ class Setting:
                     self.load_timeout = int(value)
                 elif key == '采集器个数':
                     self.collector_count = int(value)
+                elif key == '保存方式':
+                    self.save_mode = int(value)
+                elif key == '数据库服务器IP地址':
+                    self.database_host = 'http://' + value

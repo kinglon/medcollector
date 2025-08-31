@@ -73,6 +73,34 @@
        </widget>
       </item>
       <item>
+       <widget class="QPushButton" name="pushButtonJingDongLogin">
+        <property name="text">
+         <string>京东登录</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="pushButtonTaoBaoLogin">
+        <property name="text">
+         <string>淘宝登录</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="pushButtonYaoShiBangLogin">
+        <property name="text">
+         <string>药师帮登录</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="pushButtonStartCollector">
+        <property name="text">
+         <string>启动采集器</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <spacer name="horizontalSpacer">
         <property name="orientation">
          <enum>Qt::Horizontal</enum>

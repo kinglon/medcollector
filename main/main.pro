@@ -17,10 +17,10 @@ SOURCES += \
     Utility/LogUtil.cpp \
     Utility/SyncHttpClient.cpp \
     Utility/qcompressor.cpp \
+    collectorcontroller.cpp \
     goodshttpclient.cpp \
     goodswindow.cpp \
     httpclientbase.cpp \
-    imagedialog.cpp \
     importshopcontroller.cpp \
     loginwindow.cpp \
     main.cpp \
@@ -44,11 +44,11 @@ HEADERS += \
     Utility/LogUtil.h \
     Utility/SyncHttpClient.h \
     Utility/qcompressor.h \
+    collectorcontroller.h \
     datamodel.h \
     goodshttpclient.h \
     goodswindow.h \
     httpclientbase.h \
-    imagedialog.h \
     importshopcontroller.h \
     loginwindow.h \
     mainwindow.h \
@@ -64,7 +64,6 @@ HEADERS += \
 FORMS += \
     mainwindow.ui \
     goodswindow.ui \
-    imagedialog.ui \
     loginwindow.ui \
     modifypassworddialog.ui \
     productdialog.ui

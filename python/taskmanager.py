@@ -4,8 +4,9 @@ import threading
 import uuid
 from datetime import datetime, timedelta
 
+import win32event
+
 from browsermanager import BrowserManager
-from platformutil import PlatformUtil
 
 
 # 采集任务管理器
@@ -21,6 +22,9 @@ class TaskManager:
     def __init__(self):
         # 锁
         self.lock = threading.Lock()
+
+        # 命名互斥体，与主程序互斥访问product.json文件
+        self.mutex = win32event.CreateMutex(None, False, 'Global\\YaoPin_Product_Mutex')
 
         # 任务列表
         self.task_list = []
@@ -43,34 +47,7 @@ class TaskManager:
                         self.task_list = json.loads(file.read())
 
             # 加载产品设置
-            product_list = []
-            config_file_path = os.path.join(current_file_path, r'configs\产品设置.txt')
-            with open(config_file_path, 'r', encoding='utf-8') as file:
-                for line in file:
-                    # Remove newline characters and process each line
-                    processed_line = line.strip()
-                    if processed_line.find('#') == 0:
-                        # 注释行忽略
-                        continue
-                    parts = processed_line.split('/')
-                    if len(parts) != 3:
-                        continue
-                    product = {
-                        'product_name': parts[0].strip()
-                    }
-
-                    time_parts = parts[2].strip().split(':')
-                    product['day_collect_time'] = int(time_parts[0]) * 3600 + int(time_parts[1]) * 60
-
-                    platforms = parts[1].strip().split(' ')
-                    for platform in platforms:
-                        platform_value = PlatformUtil.get().get_value(platform)
-                        if platform_value > 0:
-                            product['platform'] = platform_value
-                            product_list.append(json.loads(json.dumps(product)))
-                        else:
-                            print(f'不支持平台: {platform}')
-                            continue
+            product_list = self.__load_product()
 
             # 更新任务列表，找不到对应产品去除，找到产品更新配置
             new_task_list = []
@@ -81,8 +58,8 @@ class TaskManager:
                     continue
 
                 for product in product_list:
-                    if task['product_name'] == product['product_name'] and task['platform'] == product['platform']:
-                        task['day_collect_time'] = product['day_collect_time']
+                    if task['product_name'] == product['name'] and task['platform'] == product['platform']['id']:
+                        task['day_collect_time'] = product['platform']['day_collect_time']
                         new_task_list.append(task)
                         break
             self.task_list = new_task_list
@@ -91,20 +68,48 @@ class TaskManager:
             for product in product_list:
                 found = False
                 for task in self.task_list:
-                    if task['product_name'] == product['product_name'] and task['platform'] == product['platform']:
+                    if task['product_name'] == product['name'] and task['platform'] == product['platform']['id']:
                         found = True
                         break
 
                 if not found:
-                    task = product
-                    task['id'] = str(uuid.uuid4())
-                    task['collecting'] = False
-                    task['begin_collect_time'] = 0
-                    task['finish_collect_time'] = 0
-                    task['collector_id'] = ''
+                    task = {
+                        'id': str(uuid.uuid4()),
+                        'product_id': product['id'],
+                        'product_name': product['name'],
+                        'platform': product['platform']['id'],
+                        'day_collect_time': product['platform']['day_collect_time'],
+                        'collecting': False,
+                        'begin_collect_time': 0,
+                        'finish_collect_time': 0,
+                        'collector_id': ''
+                    }
                     self.task_list.append(task)
         except Exception as e:
             print(f'加载采集任务遇到问题: {e}')
+
+    def __load_product(self):
+        product_list = []
+        current_file_path = os.path.dirname(os.path.abspath(__file__))
+        config_file_path = os.path.join(current_file_path, r'configs\product.json')
+        if not os.path.exists(config_file_path):
+            return product_list
+
+        try:
+            win32event.WaitForSingleObject(self.mutex, 5000)
+            with open(config_file_path, 'r', encoding='utf-8') as file:
+                products = json.loads(file.read())
+                for product in products:
+                    for platform in product['platform']:
+                        product_copy = json.loads(json.dumps(product))
+                        product_copy['platform'] = json.loads(json.dumps(platform))
+                        if product_copy['platform']['enable']:
+                            product_list.append(product_copy)
+        except Exception as e:
+            print(f'加载产品设置遇到问题: {e}')
+        finally:
+            win32event.ReleaseMutex(self.mutex)
+        return product_list
 
     def __save(self):
         try:
@@ -177,4 +182,34 @@ class TaskManager:
                     if task_id in self.using_browser:
                         BrowserManager.get().release_browser(self.using_browser[task_id])
                         del self.using_browser[task_id]
+
+                    # 采集完成时间更新到产品设置文件
+                    self.__update_product_collect_time(task['product_name'], task['platform'])
+
                     break
+
+    def __update_product_collect_time(self, product_name, platform_value):
+        current_file_path = os.path.dirname(os.path.abspath(__file__))
+        config_file_path = os.path.join(current_file_path, r'configs\product.json')
+        if not os.path.exists(config_file_path):
+            return
+
+        try:
+            win32event.WaitForSingleObject(self.mutex, 5000)
+            with open(config_file_path, 'r', encoding='utf-8') as file:
+                products = json.loads(file.read())
+                for product in products:
+                    ok = False
+                    for platform in product['platform']:
+                        if product['name'] == product_name and platform['id'] == platform_value:
+                            platform['finish_collect_time'] = int(datetime.now().timestamp())
+                            ok = True
+                            break
+                    if ok:
+                        break
+            with open(config_file_path, 'w', encoding='utf-8') as file:
+                file.write(json.dumps(products, indent=4))
+        except Exception as e:
+            print(f'更新产品采集完成时间遇到问题: {e}')
+        finally:
+            win32event.ReleaseMutex(self.mutex)

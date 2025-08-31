@@ -9,6 +9,7 @@
 #include <QJsonArray>
 #include <QRandomGenerator>
 #include <QDateTime>
+#include "pathutil.h"
 
 ProductManager::ProductManager()
 {
@@ -38,8 +39,8 @@ void ProductManager::load()
         return;
     }
 
-    std::wstring strConfFilePath = CImPath::GetSoftInstallPath() + L"python\\configs\\product.json";
-    QFile file(QString::fromStdWString(strConfFilePath));
+    QString strConfFilePath = PathUtil::getCollectorPythonRootPath() + "configs\\product.json";
+    QFile file(strConfFilePath);
     if (!file.exists())
     {
         return;
@@ -76,16 +77,10 @@ void ProductManager::save()
         return;
     }
 
-    QString configPath = QString::fromStdWString(CImPath::GetSoftInstallPath() + L"python\\configs\\");
-    QString configFilePath = configPath + "product.json";
-    QFile file(configFilePath);
-    if (!file.exists())
-    {
-        QDir().mkpath(configPath);
-    }
-
     QJsonDocument jsonDocument(m_productJsonArray);
     QByteArray jsonData = jsonDocument.toJson(QJsonDocument::Indented);
+    QString strConfFilePath = PathUtil::getCollectorPythonRootPath() + "configs\\product.json";
+    QFile file(strConfFilePath);
     if (file.open(QIODevice::WriteOnly | QIODevice::Text))
     {
         file.write(jsonData);

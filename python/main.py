@@ -1,11 +1,17 @@
 import os
 import socket
+import sys
 import threading
 import time
 from datetime import datetime
 
+import win32api
+import win32event
+import winerror
+
 import excelutil
 import myutil
+from backendhttpclient import BackendHttpClient
 from browsermanager import BrowserManager
 from extractspecific import ExtractSpecific
 from jingdong.jingdongcollector import JingDongCollector
@@ -67,10 +73,11 @@ def collect_thread(collector_name_prefix, collector_index):
 
             # 采集成功，保存数据
             if success:
-                # 保存数据
+                # 调整数据
                 specific_extractor = ExtractSpecific()
                 for product in controller.products:
                     product['task_id'] = task['id']
+                    product['product_id'] = task['product_id']
                     product['platform'] = task['platform']
                     product['collect_time'] = int(datetime.now().timestamp())
                     product['product_specific'] = specific_extractor.get_specific(product['goods_title'])
@@ -91,17 +98,43 @@ def collect_thread(collector_name_prefix, collector_index):
                         except Exception:
                             pass
 
-
-                current_file_path = os.path.dirname(os.path.abspath(__file__))
-                save_path = os.path.join(current_file_path, 'data')
-                save_path = os.path.join(save_path, PlatformUtil.get().get_chn_name(task['platform']))
-                os.makedirs(save_path, exist_ok=True)
-                excel_file_name = task['product_name']+'_'+datetime.now().strftime('%Y%m%d')+'.xlsx'
-                excelutil.save_excel_file(save_path, excel_file_name, controller.products)
+                # 入库或保存到本地
+                if Setting.get().save_mode == 0:
+                    current_file_path = os.path.dirname(os.path.abspath(__file__))
+                    save_path = os.path.join(current_file_path, 'data')
+                    save_path = os.path.join(save_path, PlatformUtil.get().get_chn_name(task['platform']))
+                    os.makedirs(save_path, exist_ok=True)
+                    excel_file_name = task['product_name']+'_'+datetime.now().strftime('%Y%m%d')+'.xlsx'
+                    excelutil.save_excel_file(save_path, excel_file_name, controller.products)
+                else:
+                    save_to_database(controller.products)
 
                 # 完成任务
                 TaskManager.get().finish_task(task['id'])
                 break
+
+def save_to_database(products):
+    print('保存商品数据到数据库')
+    begin = 0
+    http_client = BackendHttpClient()
+    while True:
+        target_products = products[begin: begin + 20]
+        if len(target_products) == 0:
+            break
+
+        success = False
+        for _ in range(60):
+            success, _ = http_client.create_goods(target_products)
+            if success:
+                break
+            time.sleep(1)
+        if not success:
+            print('保存商品数据到数据库失败')
+            break
+        else:
+            print(f'保存商品数据到数据库，进度：{begin+len(target_products)}/{len(products)}')
+            begin += 20
+    print('保存商品数据到数据库完成')
 
 def main():
     # 加载JS代码
@@ -135,5 +168,11 @@ def main():
         time.sleep(60)
 
 if __name__ == '__main__':
+    mutex_name = "YaoPin_Collector_SingleInstance_Mutex"
+    mutex = win32event.CreateMutex(None, False, mutex_name)
+    if win32api.GetLastError() == winerror.ERROR_ALREADY_EXISTS:
+        print("采集器已在运行，请勿重复启动！")
+        sys.exit(1)
+
     LogUtil.enable()
     main()

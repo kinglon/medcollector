@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QStandardItemModel>
+#include "collectorcontroller.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -22,6 +23,7 @@ private:
 
     void initProductTableView();
     void updateProductTableView(const QJsonArray& productJsonArray);
+    bool getProductByRow(int row, QString& productName, QString& platformName);
 
 private slots:
     void onCtrlDShortcut();
@@ -35,6 +37,10 @@ private slots:
     void onEditProductTableView(int row);
     void onDeleteProductTableView(int row);
 
+    void onLoginButton(QString platformName);
+
+    void onUpdateProductCollectFinishTime();
+
 protected:
     bool eventFilter(QObject *obj, QEvent *event) override;
 
@@ -44,5 +50,7 @@ private:
     QShortcut* m_ctrlDShortcut = nullptr;
 
     QStandardItemModel m_productViewModel;
+
+    CollectorController m_collectorController;
 };
 #endif // MAINWINDOW_H

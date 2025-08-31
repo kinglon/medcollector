@@ -13,6 +13,7 @@
 
 产品基本信息
 {
+	product_id 产品id
 	product_sku 产品编号
 	goods_title 商品标题
 	product_name 产品名称
@@ -33,7 +34,7 @@
 
 采集的产品信息
 {
-	task_id 任务id	
+	task_id 任务id	 
 	platform 平台数值
 	collect_time utc时间戳，秒，int	
 	产品基本信息
@@ -42,9 +43,9 @@
 采集任务
 {
 	id
+	product_id 产品id
 	product_name 产品名称	
 	platform 平台数值
-	enable 标志是否开启采集
 	day_collect_time 每天定时采集时间，从0点开始经过的秒数
 	collecting 标志是否正在采集 0未采集 1采集中
 	begin_collect_time 开始采集时间戳，utc时间戳，秒，int
