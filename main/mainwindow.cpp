@@ -5,9 +5,11 @@
 #include <QMenu>
 #include <QTimer>
 #include <QFileDialog>
+#include <QJsonObject>
 #include "productmanager.h"
 #include "productdialog.h"
 #include "importshopcontroller.h"
+#include "exportgoodscontroller.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -140,16 +142,26 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
         if (index.isValid())
         {
             QMenu menu;           
-            menu.addAction(QString::fromWCharArray(L"编辑"));
-            menu.addAction(QString::fromWCharArray(L"删除"));
+            // menu.addAction(QString::fromWCharArray(L"浏览商品"));
+            menu.addAction(QString::fromWCharArray(L"导出商品"));
+            menu.addAction(QString::fromWCharArray(L"编辑产品"));
+            menu.addAction(QString::fromWCharArray(L"删除产品"));
             QAction * action = menu.exec(cursor().pos());
-            if (action && action->text() == QString::fromWCharArray(L"编辑"))
+            if (action && action->text() == QString::fromWCharArray(L"编辑产品"))
             {
-                onEditProductTableView(index.row());
+                onEditProductItem(index.row());
             }
-            else if (action && action->text() == QString::fromWCharArray(L"删除"))
+            else if (action && action->text() == QString::fromWCharArray(L"删除产品"))
             {
-                onDeleteProductTableView(index.row());
+                onDeleteProductItem(index.row());
+            }
+            else if (action && action->text() == QString::fromWCharArray(L"浏览商品"))
+            {
+                onBrowseGoods(index.row());
+            }
+            else if (action && action->text() == QString::fromWCharArray(L"导出商品"))
+            {
+                onExportGoods(index.row());
             }
         }
     }
@@ -205,7 +217,7 @@ bool MainWindow::getProductByRow(int row, QString& productName, QString& platfor
     return true;
 }
 
-void MainWindow::onEditProductTableView(int row)
+void MainWindow::onEditProductItem(int row)
 {
     QString productName;
     QString platformName;
@@ -227,7 +239,7 @@ void MainWindow::onEditProductTableView(int row)
     }
 }
 
-void MainWindow::onDeleteProductTableView(int row)
+void MainWindow::onDeleteProductItem(int row)
 {
     if (!UiUtil::showTipV2(QString::fromWCharArray(L"确定删除？")))
     {
@@ -243,6 +255,61 @@ void MainWindow::onDeleteProductTableView(int row)
 
     ProductManager::getInstance()->deleteProduct(productName, platformName);
     updateProductTableView(ProductManager::getInstance()->m_productJsonArray);
+}
+
+void MainWindow::onBrowseGoods(int row)
+{
+    QString productName;
+    QString platformName;
+    if (!getProductByRow(row, productName, platformName))
+    {
+        return;
+    }
+}
+
+void MainWindow::onExportGoods(int row)
+{
+    QString productName;
+    QString platformName;
+    if (!getProductByRow(row, productName, platformName))
+    {
+        return;
+    }
+
+    int productId = ProductManager::getInstance()->getProductId(productName);
+    int platformId = ProductManager::getInstance()->getPlatformIdByName(platformName);
+    if (productId == 0 || platformId == 0)
+    {
+        qCritical("invalid product name or platform name");
+        return;
+    }
+
+    QJsonObject searchCondition;
+    searchCondition["product_id"] = productId;
+    searchCondition["platform"] = platformId;
+
+    QString folderPath = QFileDialog::getExistingDirectory(
+        this,
+        QString::fromWCharArray(L"选择保存文件夹"),
+        QDir::homePath(),
+        QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks
+    );
+
+    if (folderPath.isEmpty())
+    {
+        return;
+    }
+
+    ExportGoodsController* controller = new ExportGoodsController();
+    controller->m_parentWindow = this;
+    controller->m_productName = productName;
+    controller->m_platformName = platformName;
+    controller->m_savePath = folderPath;
+    controller->m_searchConditionJsonObject = searchCondition;
+    connect(controller, &ExportGoodsController::runFinish, this, [controller]() {
+        controller->deleteLater();
+    }, Qt::QueuedConnection);
+    controller->run();
 }
 
 void MainWindow::onImportShopButton()

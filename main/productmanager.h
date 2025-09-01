@@ -29,10 +29,14 @@ public:
     // 获取指定产品名称、指定平台的产品，返回platform对象
     QJsonObject getProduct(const QString& productName, const QString& platformName);
 
+    // 获取产品ID，找不到返回0
+    int getProductId(const QString& productName);
+
+    // 获取平台ID，找不到返回0
+    int getPlatformIdByName(const QString& name);
+
 private:
     void save();
-
-    int getPlatformIdByName(const QString& name);
 
 public:
     // 读写配置文件同步锁

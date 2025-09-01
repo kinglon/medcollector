@@ -51,6 +51,7 @@ public:
 
     QString m_excelFilePath;
 
+private:
     MyProgressDialog* m_progressDlg = nullptr;
 };
 

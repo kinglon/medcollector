@@ -34,8 +34,10 @@ private slots:
 
     void onImportShopButton();
 
-    void onEditProductTableView(int row);
-    void onDeleteProductTableView(int row);
+    void onEditProductItem(int row);
+    void onDeleteProductItem(int row);
+    void onBrowseGoods(int row);
+    void onExportGoods(int row);
 
     void onLoginButton(QString platformName);
 

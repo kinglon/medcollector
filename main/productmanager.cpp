@@ -309,3 +309,17 @@ QJsonObject ProductManager::getProduct(const QString& productName, const QString
 
     return QJsonObject();
 }
+
+int ProductManager::getProductId(const QString& productName)
+{
+    for (int i=0; i<m_productJsonArray.size(); i++)
+    {
+        QJsonObject productJsonObject = m_productJsonArray[i].toObject();
+        if (productJsonObject["name"].toString() == productName)
+        {
+            return productJsonObject["id"].toInt();
+        }
+    }
+
+    return 0;
+}

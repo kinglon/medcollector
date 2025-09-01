@@ -18,9 +18,9 @@ SOURCES += \
     Utility/SyncHttpClient.cpp \
     Utility/qcompressor.cpp \
     collectorcontroller.cpp \
+    exportgoodscontroller.cpp \
+    filehttpclient.cpp \
     goodshttpclient.cpp \
-    goodswindow.cpp \
-    httpclientbase.cpp \
     importshopcontroller.cpp \
     loginwindow.cpp \
     main.cpp \
@@ -46,9 +46,9 @@ HEADERS += \
     Utility/qcompressor.h \
     collectorcontroller.h \
     datamodel.h \
+    exportgoodscontroller.h \
+    filehttpclient.h \
     goodshttpclient.h \
-    goodswindow.h \
-    httpclientbase.h \
     importshopcontroller.h \
     loginwindow.h \
     mainwindow.h \
@@ -63,7 +63,6 @@ HEADERS += \
 
 FORMS += \
     mainwindow.ui \
-    goodswindow.ui \
     loginwindow.ui \
     modifypassworddialog.ui \
     productdialog.ui
