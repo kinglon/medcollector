@@ -169,6 +169,7 @@ class TaoBaoCollector(CollectorBase):
                     break
             if not found:
                 goods['product_link'] = 'https://detail.tmall.com/item.htm?id='+goods['product_sku']
+                goods['coupon_price'] = goods['product_price']
                 self.products.append(goods)
 
         print(f'采集当前页的商品信息完成, 总数：{len(self.products)}个')

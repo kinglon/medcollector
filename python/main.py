@@ -83,6 +83,10 @@ def collect_thread(collector_name_prefix, collector_index):
                     product['product_specific'] = specific_extractor.get_specific(product['goods_title'])
                     product['box_count'] = ExtractSpecific.get_box_count(product['goods_title'])
                     product['product_name'] = task['product_name']
+                    if len(product['coupon_price']) == 0:
+                        product['coupon_price'] = product['product_price']
+                    # 店铺名字会有乱码，去除掉
+                    product['shop_name'] = ''.join(char for char in product['shop_name'] if char.isprintable())
 
                     # 价格调整成单盒价格
                     if len(product['box_count']) > 0:

@@ -5,3 +5,4 @@ mysqlclient==2.2.7
 pandas==2.3.0
 openpyxl==3.1.5
 numpy==1.26.0
+django-db-connection-pool==1.2.6

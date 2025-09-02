@@ -47,7 +47,7 @@ def create_goods(request):
             # 获取店铺信息
             shop = Shop.objects.filter(shop_name=goods_data['shop_name']).first()
             if shop:
-                goods_data['shop_zhuti'] = shop.shop_zuti
+                goods_data['shop_zhuti'] = shop.shop_zhuti
                 if 'shop_province' not in goods_data or len(goods_data['shop_province']) == 0:
                     goods_data['shop_province'] = shop.shop_province
 

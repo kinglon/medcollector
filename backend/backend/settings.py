@@ -162,12 +162,22 @@ CSRF_TRUSTED_ORIGINS = ["chrome-extension://eggdlmopfankeonchoflhfoglaakobma",
                         'http://127.0.0.1:8000/']
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.mysql",
+        "ENGINE": "dj_db_conn_pool.backends.mysql",
         "NAME": "yaopin",
         "USER": "root",
         "PASSWORD": "jeric123456",
         "HOST": "127.0.0.1",
-        "PORT": "3306"
+        "PORT": "3306",
+
+        'POOL_OPTIONS': {
+            'POOL_SIZE': 10,  # Windows下建议较小的连接数
+            'MAX_OVERFLOW': 15,  # 最大溢出连接数
+            'RECYCLE': 1800,  # 较短的回收时间（30分钟）
+            'TIMEOUT': 3,  # 较短的超时时间
+            'PRE_PING': True,  # Windows下建议开启
+            'ECHO': False,
+        },
+        'CONN_MAX_AGE': 0,
     }
 }
 
