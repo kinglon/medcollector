@@ -21,6 +21,7 @@ SOURCES += \
     exportgoodscontroller.cpp \
     filehttpclient.cpp \
     goodshttpclient.cpp \
+    goodswindow.cpp \
     importshopcontroller.cpp \
     loginwindow.cpp \
     main.cpp \
@@ -45,10 +46,10 @@ HEADERS += \
     Utility/SyncHttpClient.h \
     Utility/qcompressor.h \
     collectorcontroller.h \
-    datamodel.h \
     exportgoodscontroller.h \
     filehttpclient.h \
     goodshttpclient.h \
+    goodswindow.h \
     importshopcontroller.h \
     loginwindow.h \
     mainwindow.h \
@@ -62,6 +63,7 @@ HEADERS += \
     uiutil.h
 
 FORMS += \
+    goodswindow.ui \
     mainwindow.ui \
     loginwindow.ui \
     modifypassworddialog.ui \

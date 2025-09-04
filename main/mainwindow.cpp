@@ -10,6 +10,7 @@
 #include "productdialog.h"
 #include "importshopcontroller.h"
 #include "exportgoodscontroller.h"
+#include "goodswindow.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -142,7 +143,7 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
         if (index.isValid())
         {
             QMenu menu;           
-            // menu.addAction(QString::fromWCharArray(L"浏览商品"));
+            menu.addAction(QString::fromWCharArray(L"浏览商品"));
             menu.addAction(QString::fromWCharArray(L"导出商品"));
             menu.addAction(QString::fromWCharArray(L"编辑产品"));
             menu.addAction(QString::fromWCharArray(L"删除产品"));
@@ -265,6 +266,28 @@ void MainWindow::onBrowseGoods(int row)
     {
         return;
     }
+
+    int productId = ProductManager::getInstance()->getProductId(productName);
+    int platformId = ProductManager::getInstance()->getPlatformIdByName(platformName);
+    if (productId == 0 || platformId == 0)
+    {
+        qCritical("invalid product name or platform name");
+        return;
+    }
+
+    GoodsWindow* goodsWindow = new GoodsWindow();
+    goodsWindow->m_productId = productId;
+    goodsWindow->m_platformId = platformId;
+    goodsWindow->setWindowTitle(platformName + " " + productName);
+    connect(goodsWindow, &GoodsWindow::windowClosed, this, [this, goodsWindow]() {
+        show();
+        goodsWindow->deleteLater();
+    }, Qt::QueuedConnection);
+
+    goodsWindow->initCtrls();
+    goodsWindow->show();
+
+    hide();
 }
 
 void MainWindow::onExportGoods(int row)

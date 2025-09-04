@@ -108,6 +108,9 @@ def list_goods(request):
         data_list = []
         for goods in page_goodses:
             goods_obj = model_to_dict(goods)
+            goods_obj["product_price"] = str(goods_obj["product_price"])
+            goods_obj["coupon_price"] = str(goods_obj["coupon_price"])
+            goods_obj["std_price"] = str(goods_obj["std_price"])
             data_list.append(goods_obj)
         response_body = make_response_body(data=make_response_data_list(total_count, data_list))
         return JsonResponse(response_body)
@@ -318,5 +321,16 @@ def delete_export_task(_, task_id):
         return JsonResponse(make_response_body())
     except Exception as e:
         logger.error("deleting export task have an error: {}".format(e))
+        body = make_response_body(code=ErrorCode.WRONG_PARAM, msg=ErrorCode.WRONG_PARAM_MSG)
+        return JsonResponse(body)
+
+def summary_product_specific(request):
+    try:
+        request_body = json.loads(request.body)
+        queryset = Goods.objects.filter(product_id=request_body['product_id'], platform=request_body['platform'])
+        product_specifics = list(queryset.values_list('product_specific', flat=True).distinct())
+        return JsonResponse(make_response_body(data=make_response_data_list(len(product_specifics), product_specifics)))
+    except Exception as e:
+        logger.error("summarizing product specific have an error: {}".format(e))
         body = make_response_body(code=ErrorCode.WRONG_PARAM, msg=ErrorCode.WRONG_PARAM_MSG)
         return JsonResponse(body)

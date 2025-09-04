@@ -19,9 +19,9 @@ ProductManager::ProductManager()
         qCritical("failed to create mutex, error: %d", GetLastError());
     }
 
-    m_platformList[QString::fromWCharArray(L"京东")] = 1;
-    m_platformList[QString::fromWCharArray(L"淘宝")] = 2;
-    m_platformList[QString::fromWCharArray(L"药师帮")] = 3;
+    m_platformList[QString::fromWCharArray(L"京东")] = PLATFORM_ID_JINGDONG;
+    m_platformList[QString::fromWCharArray(L"淘宝")] = PLATFORM_ID_TAOBAO;
+    m_platformList[QString::fromWCharArray(L"药师帮")] = PLATFORM_ID_YAOSHIBANG;
 
     load();
 }
@@ -98,6 +98,18 @@ int ProductManager::getPlatformIdByName(const QString& name)
     }
 
     return 0;
+}
+
+QString ProductManager::getPlatformNameById(int platformId)
+{
+    for (auto it=m_platformList.begin(); it!=m_platformList.end(); it++)
+    {
+        if (it.value() == platformId)
+        {
+            return it.key();
+        }
+    }
+    return "";
 }
 
 void ProductManager::addProduct(const QString& productName, QJsonObject& platformJsonObject)
@@ -322,4 +334,18 @@ int ProductManager::getProductId(const QString& productName)
     }
 
     return 0;
+}
+
+QString ProductManager::getProductName(int productId)
+{
+    for (int i=0; i<m_productJsonArray.size(); i++)
+    {
+        QJsonObject productJsonObject = m_productJsonArray[i].toObject();
+        if (productJsonObject["id"].toString() == productId)
+        {
+            return productJsonObject["name"].toString();
+        }
+    }
+
+    return "";
 }

@@ -119,3 +119,78 @@ bool GoodsHttpClient::getExportTask(const QString& taskId, QJsonObject& taskJson
 
     return success;
 }
+
+QUrlQuery GoodsHttpClient::jsonObjectToUrlQuery(const QJsonObject &jsonObject, bool encode)
+{
+    QUrlQuery query;
+
+    for (auto it = jsonObject.begin(); it != jsonObject.end(); ++it) {
+        const QString key = encode ? QUrl::toPercentEncoding(it.key()) : it.key();
+        QString valueStr;
+        const QJsonValue value = it.value();
+
+        if (value.isString()) {
+            valueStr = encode ? QUrl::toPercentEncoding(value.toString()) : value.toString();
+        } else if (value.isDouble()) {
+            valueStr = QString::number(value.toInt());
+        } else if (value.isBool()) {
+            valueStr = value.toBool() ? "true" : "false";
+        }
+
+        query.addQueryItem(key, valueStr);
+    }
+
+    return query;
+}
+
+bool GoodsHttpClient::getGoods(QJsonObject& searchCondition, QJsonObject& goodsListJsonObject)
+{
+    QNetworkRequest request;
+    QUrlQuery query = jsonObjectToUrlQuery(searchCondition);
+    request.setUrl(QUrl(SettingManager::getInstance()->m_host+"/app/v1/goodses/?"+query.toString()));
+
+    addCommonHeader(request);
+
+    QNetworkReply* reply = m_networkAccessManager.get(request);
+
+    waitForResponse();
+
+    QJsonObject dataJsonObject;
+    int errorCode = 200;
+    bool success = getDataObject(reply, dataJsonObject, errorCode);
+
+    reply->deleteLater();
+
+    if (success)
+    {
+        goodsListJsonObject = dataJsonObject;
+    }
+
+    return success;
+}
+
+bool GoodsHttpClient::summarizeGoodsSpecific(QJsonObject& searchCondition, QJsonArray& goodsSpecificJsonArray)
+{
+    QNetworkRequest request;
+    request.setUrl(QUrl(SettingManager::getInstance()->m_host+"/app/v1/goodses/summary/product_specific/"));
+
+    addCommonHeader(request);
+
+    QByteArray requestData = QJsonDocument(searchCondition).toJson();
+    QNetworkReply* reply = m_networkAccessManager.post(request, requestData);
+
+    waitForResponse();
+
+    QJsonObject dataJsonObject;
+    int errorCode = 200;
+    bool success = getDataObject(reply, dataJsonObject, errorCode);
+
+    reply->deleteLater();
+
+    if (success)
+    {
+        goodsSpecificJsonArray = dataJsonObject["list"].toArray();
+    }
+
+    return success;
+}
