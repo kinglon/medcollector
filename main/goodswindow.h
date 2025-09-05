@@ -6,17 +6,42 @@
 #include "goodshttpclient.h"
 #include <QJsonObject>
 #include <QThread>
+#include <QMutex>
+#include <QQueue>
 #include <QCloseEvent>
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class GoodsWindow; }
 QT_END_NAMESPACE
 
+class GoodsWorkTask
+{
+public:
+    GoodsWorkTask(QString name, const QJsonObject& paramJsonObject)
+    {
+        m_name = name;
+        m_paramJsonObject = paramJsonObject;
+    }
+
+    QString m_name;
+
+    QJsonObject m_paramJsonObject;
+};
+
 class GoodsWorkThread : public QThread
 {
     Q_OBJECT
+
 public:
     explicit GoodsWorkThread(QObject *parent = nullptr) : QThread(parent) {}
+
+public:
+    void stop() { m_stop = true; }
+
+    void addTask(const QString& name, const QJsonObject& paramJsonObject);
+
+protected:
+    virtual void run() override;
 
 signals:
     // 信号处理需释放goodsData
@@ -26,14 +51,18 @@ signals:
     void summarizeProductSpecificFinish(QJsonArray* specificJsonArray);
 
 public slots:
-    // 信号处理需释放searchConditionJsonObject
-    void onListGoods(QJsonObject* searchConditionJsonObject);
+    void onListGoods(QJsonObject searchConditionJsonObject);
 
-    // 信号处理需释放searchConditionJsonObject
-    void onSummarizeProductSpecific(QJsonObject* searchConditionJsonObject);
+    void onSummarizeProductSpecific(QJsonObject searchConditionJsonObject);
 
 private:
-    GoodsHttpClient m_goodsHttpClient;
+    QMutex m_mutex;
+
+    QQueue<GoodsWorkTask> m_taskQueue;
+
+    GoodsHttpClient* m_goodsHttpClient = nullptr;
+
+    bool m_stop = false;
 };
 
 class GoodsWindow : public QMainWindow
@@ -82,12 +111,6 @@ protected:
 
 signals:
     void windowClosed(); // 自定义信号，表示窗口关闭
-
-    // 信号处理需释放searchConditionJsonObject
-    void listGoods(QJsonObject* searchConditionJsonObject);
-
-    // 信号处理需释放searchConditionJsonObject
-    void summarizeProductSpecific(QJsonObject* searchConditionJsonObject);
 
 public:
     int m_productId = 0;

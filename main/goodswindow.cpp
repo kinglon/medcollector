@@ -4,16 +4,56 @@
 #include "uiutil.h"
 #include "goodshttpclient.h"
 #include <QMenu>
+#include <QMutexLocker>
 #include <QDesktopServices>
 #include "productmanager.h"
 
 static QString ALL_WORD = QString::fromWCharArray(L"全部");
 static QString EMPTY_WORD = QString::fromWCharArray(L"空");
 
-void GoodsWorkThread::onListGoods(QJsonObject* searchConditionJsonObject)
+void GoodsWorkThread::addTask(const QString& name, const QJsonObject& paramJsonObject)
 {
+    QMutexLocker lock(&m_mutex);
+    m_taskQueue.push_back(GoodsWorkTask(name, paramJsonObject));
+}
+
+void GoodsWorkThread::run()
+{
+    m_goodsHttpClient = new GoodsHttpClient();
+    while (!m_stop)
+    {
+        QMutexLocker lock(&m_mutex);
+        if (m_taskQueue.isEmpty())
+        {
+            lock.unlock();
+            QThread::msleep(100);
+            continue;
+        }
+
+        GoodsWorkTask task = m_taskQueue.front();
+        m_taskQueue.pop_front();
+        lock.unlock();
+
+        if (task.m_name == "ListGoods")
+        {
+            onListGoods(task.m_paramJsonObject);
+        }
+        else if (task.m_name == "SummarizeProductSpecific")
+        {
+            onSummarizeProductSpecific(task.m_paramJsonObject);
+        }
+    }
+}
+
+void GoodsWorkThread::onListGoods(QJsonObject searchConditionJsonObject)
+{
+    if (m_goodsHttpClient == nullptr)
+    {
+        return;
+    }
+
     QJsonObject* goodsListJsonObject = new QJsonObject();
-    if (!m_goodsHttpClient.getGoods(*searchConditionJsonObject, *goodsListJsonObject))
+    if (!m_goodsHttpClient->getGoods(searchConditionJsonObject, *goodsListJsonObject))
     {
         delete goodsListJsonObject;
     }
@@ -21,14 +61,17 @@ void GoodsWorkThread::onListGoods(QJsonObject* searchConditionJsonObject)
     {
         emit listGoodsFinish(goodsListJsonObject);
     }
-
-    delete searchConditionJsonObject;
 }
 
-void GoodsWorkThread::onSummarizeProductSpecific(QJsonObject* searchConditionJsonObject)
+void GoodsWorkThread::onSummarizeProductSpecific(QJsonObject searchConditionJsonObject)
 {
+    if (m_goodsHttpClient == nullptr)
+    {
+        return;
+    }
+
     QJsonArray* goodsSpecificJsonArray = new QJsonArray();
-    if (!m_goodsHttpClient.summarizeGoodsSpecific(*searchConditionJsonObject, *goodsSpecificJsonArray))
+    if (!m_goodsHttpClient->summarizeGoodsSpecific(searchConditionJsonObject, *goodsSpecificJsonArray))
     {
         delete goodsSpecificJsonArray;
     }
@@ -36,8 +79,6 @@ void GoodsWorkThread::onSummarizeProductSpecific(QJsonObject* searchConditionJso
     {
         emit summarizeProductSpecificFinish(goodsSpecificJsonArray);
     }
-
-    delete searchConditionJsonObject;
 }
 
 GoodsWindow::GoodsWindow(QWidget *parent)
@@ -75,10 +116,8 @@ void GoodsWindow::initCtrls()
 
     // 启动工作线程
     m_workThread = new GoodsWorkThread();
-    connect(m_workThread, &GoodsWorkThread::finished, m_workThread, &GoodsWorkThread::deleteLater);
-    connect(this, &GoodsWindow::listGoods, m_workThread, &GoodsWorkThread::onListGoods);
-    connect(m_workThread, &GoodsWorkThread::listGoodsFinish, this, &GoodsWindow::onListGoodsFinish);
-    connect(this, &GoodsWindow::summarizeProductSpecific, m_workThread, &GoodsWorkThread::onSummarizeProductSpecific);
+    connect(m_workThread, &GoodsWorkThread::finished, m_workThread, &GoodsWorkThread::deleteLater);    
+    connect(m_workThread, &GoodsWorkThread::listGoodsFinish, this, &GoodsWindow::onListGoodsFinish);    
     connect(m_workThread, &GoodsWorkThread::summarizeProductSpecificFinish, this, &GoodsWindow::onSummarizeProductSpecificFinish);
     m_workThread->start();
 
@@ -364,7 +403,7 @@ void GoodsWindow::closeEvent(QCloseEvent *event)
 
     if (m_workThread)
     {
-        m_workThread->quit();
+        m_workThread->stop();
         m_workThread = nullptr;
     }
 
@@ -375,10 +414,13 @@ void GoodsWindow::closeEvent(QCloseEvent *event)
 
 void GoodsWindow::doSearch()
 {
-    QJsonObject* searchConditionJsonObject = new QJsonObject(m_searchConditionJsonObject);
-    (*searchConditionJsonObject)["page"] = m_currentPage;
-    (*searchConditionJsonObject)["page_size"] = m_pageSize;
-    emit listGoods(searchConditionJsonObject);
+    QJsonObject searchConditionJsonObject = m_searchConditionJsonObject;
+    searchConditionJsonObject["page"] = m_currentPage;
+    searchConditionJsonObject["page_size"] = m_pageSize;
+    if (m_workThread)
+    {
+        m_workThread->addTask("ListGoods", searchConditionJsonObject);
+    }
 }
 
 void GoodsWindow::onListGoodsFinish(QJsonObject* goodsData)
@@ -389,10 +431,13 @@ void GoodsWindow::onListGoodsFinish(QJsonObject* goodsData)
 
 void GoodsWindow::doGetSpecificList()
 {
-    QJsonObject* searchConditionJsonObject = new QJsonObject();
-    (*searchConditionJsonObject)["product_id"] = m_productId;
-    (*searchConditionJsonObject)["platform"] = m_platformId;
-    emit summarizeProductSpecific(searchConditionJsonObject);
+    QJsonObject searchConditionJsonObject;
+    searchConditionJsonObject["product_id"] = m_productId;
+    searchConditionJsonObject["platform"] = m_platformId;
+    if (m_workThread)
+    {
+        m_workThread->addTask("SummarizeProductSpecific", searchConditionJsonObject);
+    }
 }
 
 void GoodsWindow::onSummarizeProductSpecificFinish(QJsonArray* specificJsonArray)
