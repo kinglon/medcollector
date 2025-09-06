@@ -169,6 +169,48 @@ bool GoodsHttpClient::getGoods(QJsonObject& searchCondition, QJsonObject& goodsL
     return success;
 }
 
+bool GoodsHttpClient::updateGoods(int goodsId, const QJsonObject& goodsDataJsonObject)
+{
+    QNetworkRequest request;
+    request.setUrl(QUrl(SettingManager::getInstance()->m_host+QString("/app/v1/goodses/%1/").arg(goodsId)));
+
+    addCommonHeader(request);
+
+    QByteArray requestData = QJsonDocument(goodsDataJsonObject).toJson();
+    QNetworkReply* reply = m_networkAccessManager.put(request, requestData);
+
+    waitForResponse();
+
+    QJsonObject dataJsonObject;
+    int errorCode = 200;
+    bool success = getDataObject(reply, dataJsonObject, errorCode);
+
+    reply->deleteLater();
+
+    return success;
+}
+
+bool GoodsHttpClient::setGoodsStdPrice(const QJsonObject& goodsDataJsonObject)
+{
+    QNetworkRequest request;
+    request.setUrl(QUrl(SettingManager::getInstance()->m_host+QString("/app/v1/goodses/set_std_price/")));
+
+    addCommonHeader(request);
+
+    QByteArray requestData = QJsonDocument(goodsDataJsonObject).toJson();
+    QNetworkReply* reply = m_networkAccessManager.post(request, requestData);
+
+    waitForResponse();
+
+    QJsonObject dataJsonObject;
+    int errorCode = 200;
+    bool success = getDataObject(reply, dataJsonObject, errorCode);
+
+    reply->deleteLater();
+
+    return success;
+}
+
 bool GoodsHttpClient::summarizeGoodsSpecific(QJsonObject& searchCondition, QJsonArray& goodsSpecificJsonArray)
 {
     QNetworkRequest request;

@@ -12,8 +12,10 @@ class GoodsHttpClient : public SyncHttpClient
 public:
     explicit GoodsHttpClient(QObject *parent = nullptr);
 
-    // 获取商品
+    // 商品管理
     bool getGoods(QJsonObject& searchCondition, QJsonObject& goodsListJsonObject);
+    bool updateGoods(int goodsId, const QJsonObject& goodsDataJsonObject);
+    bool setGoodsStdPrice(const QJsonObject& goodsDataJsonObject);
 
     // 导出商品相关
     bool createExportTask(QJsonObject& searchCondition, QString& taskId);

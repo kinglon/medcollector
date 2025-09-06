@@ -34,6 +34,7 @@ def handle_goods_list(request):
 
 def create_goods(request):
     try:
+        std_price_list = {}
         request_bodies = json.loads(request.body)
         for request_body in request_bodies:
             valid_keys = [field.name for field in Goods._meta.get_fields()]
@@ -61,7 +62,20 @@ def create_goods(request):
                 if goods.dijia_count == 0 or goods.notify:
                     goods.dijia_count += 1
                     goods.notify = 0
-                    goods.save()
+
+            # 更新标准价格
+            if goods.product_specific not in std_price_list:
+                # 从数据库查找第一个相同规格的标准价格
+                same_specific_goods = Goods.objects.filter(product_id=goods.product_id,
+                                     platform=goods.platform,
+                                     product_specific=goods.product_specific).first()
+                if same_specific_goods:
+                    std_price_list[goods.product_specific] = same_specific_goods.std_price
+            if goods.product_specific in std_price_list:
+                goods.std_price = std_price_list[goods.product_specific]
+
+            # 保存到数据库
+            goods.save()
         response_body = make_response_body()
         return JsonResponse(response_body)
     except Exception as e:
@@ -76,12 +90,15 @@ def get_list_goods_search_condition(params):
     for search_key in search_keys:
         if search_key in params:
             search_conditions[search_key] = params[search_key]
+            if search_key == 'platform':
+                search_conditions[search_key] = int(search_conditions[search_key])
 
     # 判断是否有价差条件，1正价 2负价
     if 'jiacha' in params:
-        if params.get('jiacha') == '1':
+        jiacha = int(params.get('jiacha'))
+        if jiacha == 1:
             search_conditions['product_price__gte'] = F('std_price')
-        elif params.get('jiacha') == '2':
+        elif jiacha == 2:
             search_conditions['product_price__lt'] = F('std_price')
 
     # 只返回有效
@@ -130,6 +147,13 @@ def update_goods(request, goods_id):
         request_body = json.loads(request.body)
         valid_keys = [field.name for field in Goods._meta.get_fields()]
         goods_data = {key: value for key, value in request_body.items() if key in valid_keys}
+        if 'product_price' in goods_data:
+            goods_data['product_price'] = Decimal(goods_data['product_price'])
+        if 'coupon_price' in goods_data:
+            goods_data['coupon_price'] = Decimal(goods_data['coupon_price'])
+        if 'std_price' in goods_data:
+            goods_data['std_price'] = Decimal(goods_data['std_price'])
+
         Goods.objects.filter(id=int(goods_id)).update(**goods_data)
         response_body = make_response_body()
         return JsonResponse(response_body)
@@ -153,7 +177,7 @@ def export_task_thread(search_conditions, task_id):
         shutil.copyfile(src_excel_file, dest_excel_file)
 
         # 逐个写入到表格
-        goodses = Goods.objects.filter(**search_conditions)
+        goodses = Goods.objects.filter(**search_conditions).order_by('-collect_time')
         total = goodses.count()
         workbook = openpyxl.load_workbook(dest_excel_file)
         sheet = workbook.worksheets[0]
@@ -230,9 +254,9 @@ def export_task_thread(search_conditions, task_id):
             column += 1
             if product['std_price'] != Decimal("0") and product['product_price'] != Decimal("0"):
                 if product['product_price'] >= product['std_price']:
-                    sheet.cell(row, column, '正价')
+                    sheet.cell(row, column, '是')
                 else:
-                    sheet.cell(row, column, '低价')
+                    sheet.cell(row, column, '否')
 
             column += 1
             if 'product_link' in product:
@@ -332,5 +356,18 @@ def summary_product_specific(request):
         return JsonResponse(make_response_body(data=make_response_data_list(len(product_specifics), product_specifics)))
     except Exception as e:
         logger.error("summarizing product specific have an error: {}".format(e))
+        body = make_response_body(code=ErrorCode.WRONG_PARAM, msg=ErrorCode.WRONG_PARAM_MSG)
+        return JsonResponse(body)
+
+def set_std_price(request):
+    try:
+        request_body = json.loads(request.body)
+        queryset = Goods.objects.filter(product_id=request_body['product_id'],
+                                        platform=request_body['platform'],
+                                        product_specific=request_body['product_specific'])
+        queryset.update(std_price=request_body['std_price'])
+        return JsonResponse(make_response_body())
+    except Exception as e:
+        logger.error("setting std price have an error: {}".format(e))
         body = make_response_body(code=ErrorCode.WRONG_PARAM, msg=ErrorCode.WRONG_PARAM_MSG)
         return JsonResponse(body)

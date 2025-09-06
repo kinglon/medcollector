@@ -5,6 +5,7 @@
 #include <QStandardItemModel>
 #include "goodshttpclient.h"
 #include <QJsonObject>
+#include <QJsonArray>
 #include <QThread>
 #include <QMutex>
 #include <QQueue>
@@ -50,10 +51,16 @@ signals:
     // 信号处理需释放specificJsonArray
     void summarizeProductSpecificFinish(QJsonArray* specificJsonArray);
 
+    void updateGoodsFinish();
+
 public slots:
     void onListGoods(QJsonObject searchConditionJsonObject);
 
     void onSummarizeProductSpecific(QJsonObject searchConditionJsonObject);
+
+    void onUpdateGoods(int goodsId, const QJsonObject& goodsDataJsonObject);
+
+    void onSetGoodsStdPrice(const QJsonObject& goodsDataJsonObject);
 
 private:
     QMutex m_mutex;
@@ -86,6 +93,8 @@ private slots:
 
     void onSearchButton();
 
+    void onExportButton();
+
     void onLastPageButton();
 
     void onNextPageButton();
@@ -96,13 +105,23 @@ private slots:
     // 信号处理需释放specificJsonArray
     void onSummarizeProductSpecificFinish(QJsonArray* specificJsonArray);
 
+    void onUpdateGoodsFinish();
+
     // 标记商品无效
     void onMarkInvalidGoods(int row);
 
-private:
+    void onEditGoods(int row);
+
+    void onSetStdPrice(int row);
+
+private:    
+    QJsonObject makeSearchCondition();
+
     void doSearch();
 
     void doGetSpecificList();
+
+    void doEditGoods(int goodsId, const QJsonObject& goodsDataJsonObject);
 
 protected:
     bool eventFilter(QObject *obj, QEvent *event) override;
@@ -124,7 +143,9 @@ private:
 
     QStandardItemModel m_goodsViewModel;
 
+    // 搜索条件及结果
     QJsonObject m_searchConditionJsonObject;
+    QJsonArray m_resultGoodsJsonArray;
 
     int m_currentPage = 1;
     int m_pageSize = 27;

@@ -5,8 +5,12 @@
 #include "goodshttpclient.h"
 #include <QMenu>
 #include <QMutexLocker>
+#include <QFileDialog>
 #include <QDesktopServices>
 #include "productmanager.h"
+#include "exportgoodscontroller.h"
+#include "gettextdialog.h"
+#include "goodsdialog.h"
 
 static QString ALL_WORD = QString::fromWCharArray(L"全部");
 static QString EMPTY_WORD = QString::fromWCharArray(L"空");
@@ -41,6 +45,14 @@ void GoodsWorkThread::run()
         else if (task.m_name == "SummarizeProductSpecific")
         {
             onSummarizeProductSpecific(task.m_paramJsonObject);
+        }
+        else if (task.m_name == "UpdateGoods")
+        {
+            onUpdateGoods(task.m_paramJsonObject["id"].toInt(), task.m_paramJsonObject["goodsData"].toObject());
+        }
+        else if (task.m_name == "SetStdPrice")
+        {
+            onSetGoodsStdPrice(task.m_paramJsonObject);
         }
     }
 }
@@ -81,6 +93,34 @@ void GoodsWorkThread::onSummarizeProductSpecific(QJsonObject searchConditionJson
     }
 }
 
+void GoodsWorkThread::onUpdateGoods(int goodsId, const QJsonObject& goodsDataJsonObject)
+{
+    if (m_goodsHttpClient == nullptr)
+    {
+        return;
+    }
+
+    bool success = m_goodsHttpClient->updateGoods(goodsId, goodsDataJsonObject);
+    if (success)
+    {
+        emit updateGoodsFinish();
+    }
+}
+
+void GoodsWorkThread::onSetGoodsStdPrice(const QJsonObject& goodsDataJsonObject)
+{
+    if (m_goodsHttpClient == nullptr)
+    {
+        return;
+    }
+
+    bool success = m_goodsHttpClient->setGoodsStdPrice(goodsDataJsonObject);
+    if (success)
+    {
+        emit updateGoodsFinish();
+    }
+}
+
 GoodsWindow::GoodsWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::GoodsWindow)
@@ -111,6 +151,7 @@ void GoodsWindow::initCtrls()
     ui->comboBoxChaJia->setCurrentIndex(0);
 
     connect(ui->searchButton, &QPushButton::clicked, this, &GoodsWindow::onSearchButton);
+    connect(ui->pushButtonExport, &QPushButton::clicked, this, &GoodsWindow::onExportButton);
     connect(ui->lastPageButton, &QPushButton::clicked, this, &GoodsWindow::onLastPageButton);
     connect(ui->nextPageButton, &QPushButton::clicked, this, &GoodsWindow::onNextPageButton);
 
@@ -118,6 +159,7 @@ void GoodsWindow::initCtrls()
     m_workThread = new GoodsWorkThread();
     connect(m_workThread, &GoodsWorkThread::finished, m_workThread, &GoodsWorkThread::deleteLater);    
     connect(m_workThread, &GoodsWorkThread::listGoodsFinish, this, &GoodsWindow::onListGoodsFinish);    
+    connect(m_workThread, &GoodsWorkThread::updateGoodsFinish, this, &GoodsWindow::onUpdateGoodsFinish);
     connect(m_workThread, &GoodsWorkThread::summarizeProductSpecificFinish, this, &GoodsWindow::onSummarizeProductSpecificFinish);
     m_workThread->start();
 
@@ -294,10 +336,13 @@ void GoodsWindow::updateGoodsTableView(QJsonObject& goodsData)
             if (stdPrice-productPrice > epsilon)
             {
                 item = new QStandardItem(QString::fromWCharArray(L"否"));
+                item->setTextAlignment(Qt::AlignCenter);
                 m_goodsViewModel.setItem(row, column++, item);
             }
-            else {
+            else
+            {
                 item = new QStandardItem(QString::fromWCharArray(L"是"));
+                item->setTextAlignment(Qt::AlignCenter);
                 m_goodsViewModel.setItem(row, column++, item);
             }
         }
@@ -370,9 +415,19 @@ bool GoodsWindow::eventFilter(QObject *obj, QEvent *event)
         if (index.isValid())
         {
             QMenu menu;
+            menu.addAction(QString::fromWCharArray(L"设置标准价格"));
+            menu.addAction(QString::fromWCharArray(L"编辑"));
             menu.addAction(QString::fromWCharArray(L"标记无效"));
             QAction * action = menu.exec(cursor().pos());
-            if (action && action->text() == QString::fromWCharArray(L"标记无效"))
+            if (action && action->text() == QString::fromWCharArray(L"设置标准价格"))
+            {
+                onSetStdPrice(index.row());
+            }
+            else if (action && action->text() == QString::fromWCharArray(L"编辑"))
+            {
+                onEditGoods(index.row());
+            }
+            else if (action && action->text() == QString::fromWCharArray(L"标记无效"))
             {
                 onMarkInvalidGoods(index.row());
             }
@@ -426,6 +481,7 @@ void GoodsWindow::doSearch()
 void GoodsWindow::onListGoodsFinish(QJsonObject* goodsData)
 {
     updateGoodsTableView(*goodsData);
+    m_resultGoodsJsonArray = (*goodsData)["list"].toArray();;
     delete goodsData;
 }
 
@@ -437,6 +493,17 @@ void GoodsWindow::doGetSpecificList()
     if (m_workThread)
     {
         m_workThread->addTask("SummarizeProductSpecific", searchConditionJsonObject);
+    }
+}
+
+void GoodsWindow::doEditGoods(int goodsId, const QJsonObject& goodsDataJsonObject)
+{
+    QJsonObject paramJsonObject;
+    paramJsonObject["id"] = goodsId;
+    paramJsonObject["goodsData"] = goodsDataJsonObject;
+    if (m_workThread)
+    {
+        m_workThread->addTask("UpdateGoods", paramJsonObject);
     }
 }
 
@@ -460,32 +527,72 @@ void GoodsWindow::onSummarizeProductSpecificFinish(QJsonArray* specificJsonArray
     delete specificJsonArray;
 }
 
-void GoodsWindow::onSearchButton()
+void GoodsWindow::onUpdateGoodsFinish()
 {
-    m_searchConditionJsonObject = QJsonObject();
-    m_searchConditionJsonObject["product_id"] = m_productId;
-    m_searchConditionJsonObject["platform"] = m_platformId;
+    doSearch();
+}
+
+QJsonObject GoodsWindow::makeSearchCondition()
+{
+    QJsonObject searchConditionJsonObject;
+    searchConditionJsonObject["product_id"] = m_productId;
+    searchConditionJsonObject["platform"] = m_platformId;
 
     if (ui->comboBoxSpecific->currentText() != ALL_WORD)
     {
         if (ui->comboBoxSpecific->currentText() == EMPTY_WORD)
         {
-            m_searchConditionJsonObject["product_specific"] = "";
+            searchConditionJsonObject["product_specific"] = "";
         }
         else
         {
-            m_searchConditionJsonObject["product_specific"] = ui->comboBoxSpecific->currentText();
+            searchConditionJsonObject["product_specific"] = ui->comboBoxSpecific->currentText();
         }
     }
 
     if (ui->comboBoxChaJia->currentText() != ALL_WORD)
     {
-        m_searchConditionJsonObject["jiacha"] = ui->comboBoxChaJia->currentIndex();
+        searchConditionJsonObject["jiacha"] = ui->comboBoxChaJia->currentIndex();
     }
+
+    return searchConditionJsonObject;
+}
+
+void GoodsWindow::onSearchButton()
+{
+    m_searchConditionJsonObject = makeSearchCondition();
 
     m_currentPage = 1;
 
     doSearch();
+}
+
+void GoodsWindow::onExportButton()
+{
+    QString folderPath = QFileDialog::getExistingDirectory(
+        this,
+        QString::fromWCharArray(L"选择保存文件夹"),
+        QDir::homePath(),
+        QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks
+    );
+
+    if (folderPath.isEmpty())
+    {
+        return;
+    }
+
+    QJsonObject searchConditionJsonObject = makeSearchCondition();
+
+    ExportGoodsController* controller = new ExportGoodsController();
+    controller->m_parentWindow = this;
+    controller->m_productName = ProductManager::getInstance()->getProductName(m_productId);
+    controller->m_platformName = ProductManager::getInstance()->getPlatformNameById(m_platformId);
+    controller->m_savePath = folderPath;
+    controller->m_searchConditionJsonObject = searchConditionJsonObject;
+    connect(controller, &ExportGoodsController::runFinish, this, [controller]() {
+        controller->deleteLater();
+    }, Qt::QueuedConnection);
+    controller->run();
 }
 
 void GoodsWindow::onLastPageButton()
@@ -506,5 +613,95 @@ void GoodsWindow::onMarkInvalidGoods(int row)
     if (goodsId <= 0)
     {
         return;
+    }
+
+    QJsonObject goodsDataJsonObject;
+    goodsDataJsonObject["invalid"] = 1;
+
+    doEditGoods(goodsId, goodsDataJsonObject);
+}
+
+void GoodsWindow::onEditGoods(int row)
+{
+    int goodsId = m_goodsViewModel.data(m_goodsViewModel.index(row, 0), Qt::UserRole).toInt();
+    if (goodsId <= 0)
+    {
+        return;
+    }
+
+    QJsonObject goodsDataJsonObject;
+    for (int i=0; i<m_resultGoodsJsonArray.size(); i++)
+    {
+        QJsonObject itemJsonObject = m_resultGoodsJsonArray[i].toObject();
+        if (itemJsonObject["id"] == goodsId)
+        {
+            goodsDataJsonObject = itemJsonObject;
+            break;
+        }
+    }
+    if (goodsDataJsonObject.empty())
+    {
+        return;
+    }
+
+    GoodsDialog dialog(this);
+    dialog.m_goodsDataJsonObject = goodsDataJsonObject;
+    dialog.initCtrl();
+    if (dialog.exec() != QDialog::Accepted)
+    {
+        return;
+    }
+
+    doEditGoods(goodsId, dialog.m_goodsDataJsonObject);
+}
+
+void GoodsWindow::onSetStdPrice(int row)
+{
+    int goodsId = m_goodsViewModel.data(m_goodsViewModel.index(row, 0), Qt::UserRole).toInt();
+    if (goodsId <= 0)
+    {
+        return;
+    }
+
+    QJsonObject goodsDataJsonObject;
+    for (int i=0; i<m_resultGoodsJsonArray.size(); i++)
+    {
+        QJsonObject itemJsonObject = m_resultGoodsJsonArray[i].toObject();
+        if (itemJsonObject["id"] == goodsId)
+        {
+            goodsDataJsonObject = itemJsonObject;
+            break;
+        }
+    }
+    if (goodsDataJsonObject.empty())
+    {
+        return;
+    }
+
+    GetTextDialog dialog(this);
+    dialog.setWindowTitle(QString::fromWCharArray(L"设置"));
+    dialog.m_name = QString::fromWCharArray(L"标准价格");
+    dialog.initCtrl();
+    if (dialog.exec() != QDialog::Accepted)
+    {
+        return;
+    }
+
+    bool ok = false;
+    dialog.m_value.toFloat(&ok);
+    if (!ok)
+    {
+        UiUtil::showTip(QString::fromWCharArray(L"不是有效的标准价格"));
+        return;
+    }
+
+    QJsonObject paramJsonObject;
+    paramJsonObject["product_id"] = m_productId;
+    paramJsonObject["platform"] = m_platformId;
+    paramJsonObject["product_specific"] = goodsDataJsonObject["product_specific"].toString();
+    paramJsonObject["std_price"] = dialog.m_value;
+    if (m_workThread)
+    {
+        m_workThread->addTask("SetStdPrice", paramJsonObject);
     }
 }

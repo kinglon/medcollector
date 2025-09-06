@@ -341,7 +341,7 @@ QString ProductManager::getProductName(int productId)
     for (int i=0; i<m_productJsonArray.size(); i++)
     {
         QJsonObject productJsonObject = m_productJsonArray[i].toObject();
-        if (productJsonObject["id"].toString() == productId)
+        if (productJsonObject["id"].toInt() == productId)
         {
             return productJsonObject["name"].toString();
         }

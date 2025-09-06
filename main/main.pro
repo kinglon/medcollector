@@ -20,6 +20,8 @@ SOURCES += \
     collectorcontroller.cpp \
     exportgoodscontroller.cpp \
     filehttpclient.cpp \
+    gettextdialog.cpp \
+    goodsdialog.cpp \
     goodshttpclient.cpp \
     goodswindow.cpp \
     importshopcontroller.cpp \
@@ -48,6 +50,8 @@ HEADERS += \
     collectorcontroller.h \
     exportgoodscontroller.h \
     filehttpclient.h \
+    gettextdialog.h \
+    goodsdialog.h \
     goodshttpclient.h \
     goodswindow.h \
     importshopcontroller.h \
@@ -63,6 +67,8 @@ HEADERS += \
     uiutil.h
 
 FORMS += \
+    gettextdialog.ui \
+    goodsdialog.ui \
     goodswindow.ui \
     mainwindow.ui \
     loginwindow.ui \
