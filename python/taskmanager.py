@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 import win32event
 
 from browsermanager import BrowserManager
+from myutil import get_localappdata
 
 
 # 采集任务管理器
@@ -90,8 +91,7 @@ class TaskManager:
 
     def __load_product(self):
         product_list = []
-        current_file_path = os.path.dirname(os.path.abspath(__file__))
-        config_file_path = os.path.join(current_file_path, r'configs\product.json')
+        config_file_path = os.path.join(get_localappdata(), r'YaoPin\data\product.json')
         if not os.path.exists(config_file_path):
             return product_list
 

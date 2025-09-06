@@ -1,4 +1,8 @@
 {   
     "log_level":2,
-    "host": "http://127.0.0.1:8000"
+    "host": "http://127.0.0.1:8000",
+	"collector_count": 3,
+	"jingdong_count": 1,
+	"taobao_count": 1,
+	"yaoshibang_count": 1
 }

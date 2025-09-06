@@ -33,6 +33,7 @@ SOURCES += \
     pathutil.cpp \
     productdialog.cpp \
     productmanager.cpp \
+    settingdialog.cpp \
     settingmanager.cpp \
     shophttpclient.cpp \
     uiutil.cpp
@@ -62,6 +63,7 @@ HEADERS += \
     pathutil.h \
     productdialog.h \
     productmanager.h \
+    settingdialog.h \
     settingmanager.h \
     shophttpclient.h \
     uiutil.h
@@ -73,7 +75,8 @@ FORMS += \
     mainwindow.ui \
     loginwindow.ui \
     modifypassworddialog.ui \
-    productdialog.ui
+    productdialog.ui \
+    settingdialog.ui
 
 # Enable PDB generation
 QMAKE_CFLAGS_RELEASE += /Zi

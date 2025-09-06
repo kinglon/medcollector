@@ -7,7 +7,10 @@
 #include "pathutil.h"
 
 // 采集器命名互斥体
-#define MUTEX_NAME L"python_yaopin_collector_mutext"
+#define COLLECTOR_MUTEX_NAME L"YaoPin_Collector_SingleInstance_Mutex"
+
+// 登录程序命名互斥体
+#define LOGIN_MUTEX_NAME L"YaoPin_Login_SingleInstance_Mutex"
 
 CollectorController::CollectorController(QObject *parent)
     : QObject{parent}
@@ -46,7 +49,15 @@ void CollectorController::onTimer()
 
 bool CollectorController::isCollectorRun()
 {
-    HANDLE mutex = OpenMutex(SYNCHRONIZE, FALSE, MUTEX_NAME);
+    HANDLE mutex = OpenMutex(SYNCHRONIZE, FALSE, COLLECTOR_MUTEX_NAME);
+    bool run = mutex != NULL;
+    CloseHandle(mutex);
+    return run;
+}
+
+bool CollectorController::isLoginRun()
+{
+    HANDLE mutex = OpenMutex(SYNCHRONIZE, FALSE, LOGIN_MUTEX_NAME);
     bool run = mutex != NULL;
     CloseHandle(mutex);
     return run;

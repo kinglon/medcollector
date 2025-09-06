@@ -10,6 +10,7 @@
 SettingManager::SettingManager()
 {
     load();
+    load2();
 }
 
 SettingManager* SettingManager::getInstance()
@@ -36,23 +37,47 @@ void SettingManager::load()
     file.close();
 
     QJsonDocument jsonDocument = QJsonDocument::fromJson(jsonData);
-    QJsonObject root = jsonDocument.object();
+    m_settingJsonObject = jsonDocument.object();
 
-    m_logLevel = root["log_level"].toInt();
-    m_host = root["host"].toString();    
-    m_passwordMd5 = root["md"].toString();
+    m_logLevel = m_settingJsonObject["log_level"].toInt();
+    m_host = m_settingJsonObject["host"].toString();
+    m_passwordMd5 = m_settingJsonObject["md"].toString();
+}
+
+void SettingManager::load2()
+{
+    std::wstring strConfFilePath = CImPath::GetDataPath() + L"configs.json";
+    QFile file(QString::fromStdWString(strConfFilePath));
+    if (!file.exists())
+    {
+        return;
+    }
+
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        LOG_ERROR(L"failed to open the basic configure file2 : %s", strConfFilePath.c_str());
+        return;
+    }
+    QByteArray jsonData = file.readAll();
+    file.close();
+
+    QJsonDocument jsonDocument = QJsonDocument::fromJson(jsonData);
+    QJsonObject root = jsonDocument.object();
+    for (auto it=root.begin(); it!=root.end(); it++)
+    {
+        m_settingJsonObject[it.key()] = it.value();
+    }
 }
 
 void SettingManager::save()
 {
-    QJsonObject root;
-    root["log_level"] = m_logLevel;
-    root["host"] = m_host;
-    root["md"] = m_passwordMd5;
+    m_settingJsonObject["log_level"] = m_logLevel;
+    m_settingJsonObject["host"] = m_host;
+    m_settingJsonObject["md"] = m_passwordMd5;
 
-    QJsonDocument jsonDocument(root);
+    QJsonDocument jsonDocument(m_settingJsonObject);
     QByteArray jsonData = jsonDocument.toJson(QJsonDocument::Indented);
-    std::wstring strConfFilePath = CImPath::GetConfPath() + L"configs.json";
+    std::wstring strConfFilePath = CImPath::GetDataPath() + L"configs.json";
     QFile file(QString::fromStdWString(strConfFilePath));
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
     {

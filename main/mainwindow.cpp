@@ -11,6 +11,7 @@
 #include "importshopcontroller.h"
 #include "exportgoodscontroller.h"
 #include "goodswindow.h"
+#include "settingdialog.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -38,6 +39,7 @@ void MainWindow::initCtrls()
     connect(ui->addButton, &QPushButton::clicked, this, &MainWindow::onAddButton);
     connect(ui->searchButton, &QPushButton::clicked, this, &MainWindow::onSearchButton);
     connect(ui->pushButtonImportShop, &QPushButton::clicked, this, &MainWindow::onImportShopButton);
+    connect(ui->pushButtonSetting, &QPushButton::clicked, this, &MainWindow::onSettingButton);
 
     connect(ui->pushButtonJingDongLogin, &QPushButton::clicked, this, [this]() {
         onLoginButton(QString::fromWCharArray(L"京东"));
@@ -49,12 +51,7 @@ void MainWindow::initCtrls()
         onLoginButton(QString::fromWCharArray(L"药师帮"));
     });
 
-    connect(ui->pushButtonStartCollector, &QPushButton::clicked, this, [this]() {
-        if (!m_collectorController.startCollector())
-        {            
-            UiUtil::showTip(QString::fromWCharArray(L"启动采集器失败"));
-        }
-    });
+    connect(ui->pushButtonStartCollector, &QPushButton::clicked, this, &MainWindow::onStartCollectorButton);
 
     QTimer* timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, &MainWindow::onUpdateProductCollectFinishTime);
@@ -178,6 +175,13 @@ void MainWindow::onAddButton()
         ProductManager::getInstance()->addProduct(dialog.m_productName, dialog.m_platformJsonObject);
         updateProductTableView(ProductManager::getInstance()->m_productJsonArray);
     }
+}
+
+void MainWindow::onSettingButton()
+{
+    SettingDialog dialog(this);
+    dialog.m_collectorController = &m_collectorController;
+    dialog.exec();
 }
 
 void MainWindow::onSearchButton()
@@ -359,9 +363,29 @@ void MainWindow::onImportShopButton()
 
 void MainWindow::onLoginButton(QString platformName)
 {
+    if (m_collectorController.isLoginRun())
+    {
+        UiUtil::showTip(QString::fromWCharArray(L"登录程序已运行"));
+        return;
+    }
+
     if (!m_collectorController.login(platformName))
     {        
         UiUtil::showTip(QString::fromWCharArray(L"启动失败"));
+    }
+}
+
+void MainWindow::onStartCollectorButton()
+{
+    if (m_collectorController.isCollectorRun())
+    {
+        UiUtil::showTip(QString::fromWCharArray(L"采集器已运行"));
+        return;
+    }
+
+    if (!m_collectorController.startCollector())
+    {
+        UiUtil::showTip(QString::fromWCharArray(L"启动采集器失败"));
     }
 }
 

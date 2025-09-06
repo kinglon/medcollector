@@ -39,7 +39,7 @@ void ProductManager::load()
         return;
     }
 
-    QString strConfFilePath = PathUtil::getCollectorPythonRootPath() + "configs\\product.json";
+    QString strConfFilePath = QString::fromStdWString(CImPath::GetDataPath()) + "product.json";
     QFile file(strConfFilePath);
     if (!file.exists())
     {
@@ -79,7 +79,7 @@ void ProductManager::save()
 
     QJsonDocument jsonDocument(m_productJsonArray);
     QByteArray jsonData = jsonDocument.toJson(QJsonDocument::Indented);
-    QString strConfFilePath = PathUtil::getCollectorPythonRootPath() + "configs\\product.json";
+    QString strConfFilePath = QString::fromStdWString(CImPath::GetDataPath()) + "product.json";
     QFile file(strConfFilePath);
     if (file.open(QIODevice::WriteOnly | QIODevice::Text))
     {

@@ -39,7 +39,9 @@ private slots:
     void onBrowseGoods(int row);
     void onExportGoods(int row);
 
+    void onStartCollectorButton();
     void onLoginButton(QString platformName);
+    void onSettingButton();
 
     void onUpdateProductCollectFinishTime();
 

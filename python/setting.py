@@ -1,4 +1,7 @@
+import json
 import os
+
+from myutil import get_localappdata
 
 
 class Setting:
@@ -48,7 +51,7 @@ class Setting:
         self.load_timeout = 20
 
         # 采集器个数
-        self.collector_count = 1
+        self.collector_count = 3
 
         # 保存方式，0保存到本地excel文件，1保存到数据库服务器
         self.save_mode = 1
@@ -57,6 +60,7 @@ class Setting:
         self.database_host = ''
 
         self.load()
+        self.load2()
 
     def load(self):
         current_file_path = os.path.dirname(os.path.abspath(__file__))
@@ -83,12 +87,6 @@ class Setting:
                     self.taobao_interval = int(value) / 1000
                 elif key == '药师帮翻页间隔':
                     self.yaoshibang_interval = int(value) / 1000
-                elif key == '京东账号个数':
-                    self.jingdong_account_count = int(value)
-                elif key == '淘宝账号个数':
-                    self.taobao_account_count = int(value)
-                elif key == '药师帮账号个数':
-                    self.yaoshibang_account_count = int(value)
                 elif key == '界面交互每次等待的毫秒数':
                     self.wait_seconds_per_time = int(value) / 1000
                 elif key == '界面交互等待次数_本地':
@@ -99,9 +97,20 @@ class Setting:
                     self.enable_test = int(value)
                 elif key == '加载超时秒数':
                     self.load_timeout = int(value)
-                elif key == '采集器个数':
-                    self.collector_count = int(value)
                 elif key == '保存方式':
                     self.save_mode = int(value)
                 elif key == '数据库服务器IP地址':
                     self.database_host = 'http://' + value
+
+    # 从localappdata目录加载配置
+    def load2(self):
+        config_file_path = os.path.join(get_localappdata(), r'YaoPin\data\configs.json')
+        if not os.path.exists(config_file_path):
+            return
+
+        with open(config_file_path, 'r', encoding='utf-8') as file:
+            root = json.loads(file.read())
+            self.collector_count = root['collector_count']
+            self.jingdong_account_count = root['jingdong_count']
+            self.taobao_account_count = root['taobao_count']
+            self.yaoshibang_account_count = root['yaoshibang_count']

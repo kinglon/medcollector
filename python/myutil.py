@@ -85,7 +85,6 @@ def start_browser(browser_name, headless=False, use_uc=False):
         print(f'启动浏览器，遇到问题：{e}')
         return None
 
-
 def close_browser(web_driver):
     if web_driver:
         try:
@@ -93,3 +92,20 @@ def close_browser(web_driver):
             web_driver.quit()
         except Exception as e:
             print(f'关闭浏览器，遇到问题：{e}')
+
+def get_localappdata():
+    """
+    获取Windows LocalAppData目录
+    """
+    # 方法1.1: 直接读取环境变量
+    localappdata = os.environ.get('LOCALAPPDATA')
+
+    if localappdata:
+        return localappdata
+    else:
+        # 如果LOCALAPPDATA不存在，尝试构建路径
+        userprofile = os.environ.get('USERPROFILE')
+        if userprofile:
+            return os.path.join(userprofile, 'AppData', 'Local')
+        else:
+            raise EnvironmentError("无法找到LocalAppData目录")

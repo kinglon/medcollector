@@ -17,11 +17,14 @@ public:
 
     bool startCollector();
 
+    // 检查采集器是否运行
+    bool isCollectorRun();
+
+    // 检查登录程序是否运行
+    bool isLoginRun();
+
 private slots:
     void onTimer();
-
-private:
-    bool isCollectorRun();
 
 private:
     QString m_collectorRootPath;
